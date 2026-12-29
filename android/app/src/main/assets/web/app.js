@@ -128,6 +128,7 @@
     timerStarted: false,
     saveFlashTimer: null,
     library: { query: '', type: 'all', chapter: '', course: 'all', page: 1, selecting: false, selected: new Set() },
+    prepChapter: '',
     browse: null
   };
 
@@ -1731,7 +1732,7 @@
   }
 
   /* ───────────── 刷题：模式 / 开始 / 恢复 / 退出 ───────────── */
-  const SOURCE_LABEL = { daily: '今日任务', review: '只清到期复习', sequential: '顺序刷题', random: '乱序抽题', multi: '多选专项', preview: '单卡练习', browseFilter: '题库列表练习' };
+  const SOURCE_LABEL = { daily: '今日任务', review: '只清到期复习', sequential: '顺序刷题', random: '乱序抽题', multi: '多选专项', chapter: '按章刷题', preview: '单卡练习', browseFilter: '题库列表练习' };
 
   function buildSessionItems(deck, opts) {
     return deck.map((c) => ({ cardId: c.id, retry: false, warmup: !!(opts && opts.warmup) }));
@@ -1766,7 +1767,7 @@
     const hasUnfinished = !!(cur && !cur.completed && Array.isArray(cur.items) && cur.items.length);
     if (hasUnfinished && !opts._replaceConfirmed) {
       // 同一来源再次点「开始」= 继续当前会话，不能把进度重置回第 1 张
-      const sameKind = (cur.source || 'daily') === want && !opts.cardIds && !opts.subject && !opts.startCardId;
+      const sameKind = (cur.source || 'daily') === want && !opts.cardIds && !opts.subject && !opts.startCardId && (want !== 'chapter' || cur.chapter === (opts.chapter || ''));
       if (sameKind) { resumeSession(); return; }
       // 不同来源或显式新队列：替换前必须确认，取消保留原断点与草稿（F3）
       askReplaceSession(cur, opts);
@@ -1829,6 +1830,12 @@
       if (!deck.length) { toast('当前范围没有多选题。', 'i-info'); return; }
       if (scope === 'mixed' && settings.interleave) deck = ENGINE.interleaveBySubject(deck);
       items = buildSessionItems(deck);
+    } else if (source === 'chapter') {
+      // 按章刷题：选一章，从本章第 1 题起按当前题库顺序（教材顺序）刷；遵守题型 / 考频开关，不改顺序游标。
+      const chap = opts.chapter || state.prepChapter || '';
+      const deck = chap ? cards.filter((c) => c.chapter === chap) : [];
+      if (!deck.length) { toast('这一章在当前范围 / 考频 / 题型设置下没有可刷的题。', 'i-info'); return; }
+      items = buildSessionItems(deck);
     } else if (Array.isArray(opts.cardIds) && opts.cardIds.length) {
       // 显式给定卡片队列（浏览页「只练这一张」或「按当前筛选列表刷」）
       const byId = new Map(cards.map((c) => [c.id, c]));
@@ -1863,6 +1870,7 @@
       items,
       seqOrder,
       randomChapters,
+      chapter: source === 'chapter' ? (opts.chapter || '') : '',
       pos: 0,
       view: 'front',
       draft: '',
@@ -2063,6 +2071,40 @@
     }).join('');
   }
 
+  function chapterShortName(name) {
+    return String(name || '').replace(/^机械工程基础 · /, '').replace(/^政治 · /, '');
+  }
+  function chapterPracticeHTML(allCardsInScope, practiceList) {
+    if (!allCardsInScope.length) return '';
+    const scope = currentScope();
+    const map = new Map();
+    allCardsInScope.forEach((c) => {
+      if (!map.has(c.chapter)) map.set(c.chapter, { chapter: c.chapter, subject: c.subject, total: 0, eligible: 0 });
+      map.get(c.chapter).total += 1;
+    });
+    practiceList.forEach((c) => { const o = map.get(c.chapter); if (o) o.eligible += 1; });
+    const chapters = Array.from(map.values());
+    let pick = state.prepChapter;
+    if (!pick || !map.has(pick)) pick = (chapters.find((x) => x.eligible > 0) || chapters[0] || {}).chapter || '';
+    state.prepChapter = pick;
+    const picked = map.get(pick) || { eligible: 0, total: 0 };
+    const options = chapters.map((x) => {
+      const subjPrefix = scope === 'mixed' ? `${SUBJECTS[x.subject] ? SUBJECTS[x.subject].short : ''} · ` : '';
+      return `<option value="${esc(x.chapter)}" ${x.chapter === pick ? 'selected' : ''}>${esc(subjPrefix + chapterShortName(x.chapter))}（${x.eligible} 题可刷）</option>`;
+    }).join('');
+    return `<div class="chapter-practice" id="chapterPractice">
+      <div class="chapter-practice-copy">
+        <strong>按章刷题</strong>
+        <span>选一章，从本章第 1 题起按教材顺序刷；只含当前范围、考频与题型开关允许的题，不改变顺序游标，评分照常记录 FSRS。</span>
+      </div>
+      <div class="chapter-practice-row">
+        <select id="chapterPick" class="lib-select" aria-label="选择要按章刷题的章节">${options}</select>
+        <span class="chapter-pick-count" id="chapterPickCount">本章可刷 ${picked.eligible} / ${picked.total} 张</span>
+        <button class="btn btn-primary" type="button" id="startChapterBtn" data-action="start-chapter-prep" ${picked.eligible ? '' : 'disabled'}>从本章开始刷</button>
+      </div>
+    </div>`;
+  }
+
   function resetCardInteraction(s) {
     s.view = 'front';
     s.draft = '';
@@ -2096,7 +2138,7 @@
         <div class="prep-card">
           <p class="kicker">PAUSED · 有个断点等你回来</p>
           <h2><span class="rich-only">上次停在「${esc(card.title)}」。</span><span class="simple-only">上次未完成</span></h2>
-          <p class="prep-lede">${esc(SOURCE_LABEL[s.source] || '刷题')} · ${esc(phase)} · 第 ${s.pos + 1} / ${s.items.length} 张 · ${esc(stateText)}。当前卡、翻面状态和输入草稿都已保存在本机；重开页面也能继续。</p>
+          <p class="prep-lede">${esc(SOURCE_LABEL[s.source] || '刷题')}${s.source === 'chapter' && s.chapter ? '（' + esc(chapterShortName(s.chapter)) + '）' : ''} · ${esc(phase)} · 第 ${s.pos + 1} / ${s.items.length} 张 · ${esc(stateText)}。当前卡、翻面状态和输入草稿都已保存在本机；重开页面也能继续。</p>
           <div class="prep-stats">
             <div><strong>${formatClock(s.elapsed)}</strong><span>已用时间</span></div>
             <div><strong>${s.results.length}</strong><span>已作答</span></div>
@@ -2227,6 +2269,7 @@
             <small class="mode-data">${multiCards.length} 张多选 · 漏选 / 错选分开记</small>
           </button>
         </div>
+        ${chapterPracticeHTML(allCardsInScope, cards)}
         <ul class="prep-notes">
           <li><svg class="icon"><use href="#i-check"/></svg><span>${esc(stageText)}；各学科按「选择/判断 → 挖空/简答 → 公式/应用」独立解锁，互不连坐。</span></li>
           <li><svg class="icon"><use href="#i-check"/></svg><span>每日新学 ${settings.dailyNewCap} 张、复习 ${settings.dailyReviewCap} 张（两科合计）；有积压时自动压新学，先清旧账。</span></li>
@@ -2819,6 +2862,9 @@
       case 'start-multi-prep':
         startSession({ source: 'multi' });
         break;
+      case 'start-chapter-prep':
+        startSession({ source: 'chapter', chapter: state.prepChapter || '' });
+        break;
       case 'start-from-prep':
         startSession({ source: 'daily' });
         break;
@@ -2944,6 +2990,8 @@
         state.session = null;
         if ((src === 'preview' || src === 'browseFilter') && ids.length) {
           startSession({ source: src, cardIds: ids });
+        } else if (src === 'chapter') {
+          startSession({ source: 'chapter', chapter: prev.chapter || state.prepChapter || '' });
         } else {
           startSession({ source: src === 'preview' ? 'daily' : src });
         }
@@ -4124,6 +4172,12 @@
         if (!el || !state.session || state.session.view !== 'front' || state.session.paused) return;
         state.session.draft = el.value;
         scheduleSaveSession(280);
+      });
+      practicePage.addEventListener('change', (e) => {
+        const pick = e.target.closest('#chapterPick');
+        if (!pick) return;
+        state.prepChapter = pick.value || '';
+        renderPractice();
       });
       practicePage.addEventListener('keydown', (e) => {
         if (!state.session || state.session.paused || state.session.completed) return;
