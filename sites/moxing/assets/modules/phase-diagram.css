@@ -1,0 +1,256 @@
+/* phase-diagram：铁碳合金相图（模块专属样式，作用域 .wb-phase） */
+
+.wb-phase .pd-stage {
+  height: clamp(420px, 60vh, 600px);
+}
+
+.wb-phase .pd-board {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.wb-phase .pd-main {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+}
+
+.wb-phase .pd-main .lab-canvas,
+.wb-phase .pd-side .lab-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wb-phase .pd-side {
+  flex: 0 0 31%;
+  min-width: 158px;
+  max-width: 248px;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px 12px 11px 4px;
+}
+
+.wb-phase .pd-side-title {
+  flex: none;
+  color: rgba(244, 236, 217, 0.5);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+}
+
+.wb-phase .pd-micro {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 90px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #081712;
+  box-shadow: inset 0 0 30px rgba(2, 8, 6, 0.5);
+}
+
+.wb-phase .pd-micro-cap {
+  flex: none;
+  min-height: 46px;
+  color: rgba(244, 236, 217, 0.6);
+  font-size: 10px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.wb-phase .stage-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wb-phase .pd-legend-line .legend {
+  margin-top: 0;
+  gap: 3px 14px;
+}
+
+.wb-phase .pd-legend-line .legend-item {
+  font-size: 9.5px;
+}
+
+.wb-phase .pd-hint-line {
+  color: rgba(244, 236, 217, 0.4);
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.wb-phase .pd-hint-line sub {
+  font-size: 8px;
+}
+
+/* 工具区 */
+.wb-phase .pd-play-label {
+  margin-right: 1px;
+  color: rgba(244, 236, 217, 0.42);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* 控制台 */
+.wb-phase .pd-presets {
+  margin-bottom: 7px;
+}
+
+.wb-phase .pd-presets .seg-btn {
+  flex: 1 1 27%;
+  min-height: 27px;
+  padding: 0 6px;
+  font-size: 10.5px;
+}
+
+.wb-phase .pd-preset-note {
+  margin: 0;
+  color: rgba(244, 236, 217, 0.38);
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.wb-phase .pd-readouts .readout {
+  padding: 8px 10px 9px;
+}
+
+.wb-phase .pd-readouts .readout-value {
+  align-items: flex-start;
+  margin-top: 2px;
+}
+
+.wb-phase .pd-readouts .readout-value b {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.wb-phase .pd-readouts .readout.is-wide {
+  grid-column: 1 / -1;
+}
+
+.wb-phase .pd-rt-note {
+  margin: 8px 0 0;
+  color: rgba(244, 236, 217, 0.42);
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+/* 底部通栏说明（置于 .workbench 网格的下一行） */
+.wb-phase .pd-explain {
+  grid-column: 1 / -1;
+  padding: 12px 20px 15px;
+  border-top: 1px solid rgba(244, 236, 217, 0.075);
+  background: rgba(244, 236, 217, 0.02);
+}
+
+.wb-phase .pd-explain-title {
+  margin-bottom: 4px;
+  color: rgba(244, 236, 217, 0.38);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.wb-phase .pd-callout {
+  color: rgba(244, 236, 217, 0.7);
+  font-size: 11.5px;
+  line-height: 1.8;
+}
+
+.wb-phase .pd-callout strong {
+  color: #ffb18e;
+  font-weight: 600;
+}
+
+/* 响应式：窄屏时相图在上、显微组织改为横向排列 */
+@media (max-width: 900px) {
+  .wb-phase .pd-stage {
+    height: clamp(400px, 58vw, 560px);
+  }
+  .wb-phase .pd-side {
+    flex-basis: 29%;
+    max-width: 220px;
+  }
+}
+
+@media (max-width: 720px) {
+  .wb-phase .pd-stage {
+    height: auto;
+  }
+  .wb-phase .pd-board {
+    flex-direction: column;
+  }
+  .wb-phase .pd-main {
+    flex: none;
+    width: 100%;
+    height: 336px;
+  }
+  .wb-phase .pd-side {
+    flex: none;
+    flex-direction: row;
+    align-items: stretch;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    height: auto;
+    gap: 9px;
+    padding: 9px 10px 10px;
+    border-top: 1px solid rgba(244, 236, 217, 0.08);
+  }
+  .wb-phase .pd-side-title {
+    display: none;
+  }
+  .wb-phase .pd-micro {
+    flex: 0 0 132px;
+    width: 132px;
+    height: 132px;
+  }
+  .wb-phase .pd-micro-cap {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding-top: 2px;
+    font-size: 10px;
+    line-height: 1.6;
+  }
+  .wb-phase .pd-presets .seg-btn {
+    flex: 1 1 28%;
+    min-height: 28px;
+  }
+}
+
+@media (max-width: 420px) {
+  .wb-phase .pd-main {
+    height: 300px;
+  }
+  .wb-phase .pd-micro {
+    flex-basis: 112px;
+    width: 112px;
+    height: 122px;
+  }
+  .wb-phase .pd-side {
+    gap: 7px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .wb-phase .pd-readouts .readout-value b {
+    font-size: 12.5px;
+  }
+  .wb-phase .pd-presets .seg-btn {
+    padding: 0 4px;
+    font-size: 10px;
+  }
+}

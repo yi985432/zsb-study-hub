@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="《机械工程基础》交互可视化模型：3D、运动仿真、参数交互与过程动画，离线网页。" />
+    <title>机械工程基础 · 交互模型</title>
+    <link rel="stylesheet" href="assets/app.css" />
+    <link rel="stylesheet" href="assets/modules/phase-diagram.css" />
+    <link rel="stylesheet" href="assets/modules/heat-treatment.css" />
+    <link rel="stylesheet" href="assets/modules/constraints.css" />
+    <link rel="stylesheet" href="assets/modules/beam.css" />
+    <link rel="stylesheet" href="assets/modules/tolerance-fit.css" />
+    <link rel="stylesheet" href="assets/modules/geometric-tolerance.css" />
+    <link rel="stylesheet" href="assets/modules/four-bar.css" />
+    <link rel="stylesheet" href="assets/modules/cam.css" />
+    <link rel="stylesheet" href="assets/modules/involute-gear.css" />
+    <link rel="stylesheet" href="assets/modules/planetary.css" />
+    <link rel="stylesheet" href="assets/modules/gear-forces.css" />
+    <link rel="stylesheet" href="assets/modules/belt-drive.css" />
+    <link rel="stylesheet" href="assets/modules/shaft-assembly.css" />
+    <link rel="stylesheet" href="assets/modules/rolling-bearing.css" />
+    <link rel="stylesheet" href="assets/modules/hydraulic.css" />
+    <link rel="stylesheet" href="assets/modules/casting.css" />
+    <link rel="stylesheet" href="assets/modules/sheet-metal.css" />
+    <link rel="stylesheet" href="assets/modules/lathe-tool.css" />
+    <link rel="stylesheet" href="assets/modules/six-point.css" />
+    <link rel="stylesheet" href="assets/modules/milling.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="章节导航"></aside>
+      <div class="scrim" id="scrim"></div>
+      <div class="main-area">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              class="menu-btn"
+              id="menuBtn"
+              type="button"
+              aria-label="打开章节导航"
+              aria-controls="sidebar"
+              aria-expanded="false"
+            ></button>
+            <nav class="breadcrumb" id="breadcrumb" aria-label="当前位置"></nav>
+          </div>
+          <div class="topbar-right">
+            <span class="offline-pill"><i></i>离线可用</span>
+          </div>
+        </header>
+        <main id="view"></main>
+      </div>
+    </div>
+    <noscript>
+      <div style="padding: 24px; font-family: sans-serif">本页面需要启用 JavaScript 才能运行交互模型。</div>
+    </noscript>
+
+    <script src="js/core.js" defer></script>
+    <script src="js/modules/phase-diagram.js" defer></script>
+    <script src="js/modules/heat-treatment.js" defer></script>
+    <script src="js/modules/constraints.js" defer></script>
+    <script src="js/modules/beam.js" defer></script>
+    <script src="js/modules/tolerance-fit.js" defer></script>
+    <script src="js/modules/geometric-tolerance.js" defer></script>
+    <script src="js/modules/four-bar.js" defer></script>
+    <script src="js/modules/cam.js" defer></script>
+    <script src="js/modules/involute-gear.js" defer></script>
+    <script src="js/modules/planetary.js" defer></script>
+    <script src="js/modules/gear-forces.js" defer></script>
+    <script src="js/modules/belt-drive.js" defer></script>
+    <script src="js/modules/shaft-assembly.js" defer></script>
+    <script src="js/modules/rolling-bearing.js" defer></script>
+    <script src="js/modules/hydraulic.js" defer></script>
+    <script src="js/modules/casting.js" defer></script>
+    <script src="js/modules/sheet-metal.js" defer></script>
+    <script src="js/modules/lathe-tool.js" defer></script>
+    <script src="js/modules/six-point.js" defer></script>
+    <script src="js/modules/milling.js" defer></script>
+    <script src="js/app.js" defer></script>
+  </body>
+</html>

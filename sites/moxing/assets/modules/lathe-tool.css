@@ -1,0 +1,80 @@
+/* lathe-tool：车刀几何角度 3D 模型 */
+
+/* 预设与参考平面：两列网格，避免长标签挤成三行 */
+.wb-lathe .lt-presets .segmented,
+.wb-lathe .lt-planes .segmented {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.wb-lathe .lt-presets .seg-btn,
+.wb-lathe .lt-planes .seg-btn {
+  min-height: 31px;
+  padding: 2px 6px;
+  line-height: 1.3;
+  white-space: normal;
+}
+
+.wb-lathe .lt-planes .seg-field {
+  margin-bottom: 0;
+}
+
+.wb-lathe .lt-planes .control-label {
+  margin-bottom: 6px;
+  color: rgba(244, 236, 217, 0.52);
+  font-size: 11px;
+}
+
+.wb-lathe .lt-presets {
+  margin-bottom: 12px;
+}
+
+/* 控制台略收紧滑块的竖直间距，让读数与约定更容易一屏看全 */
+.wb-lathe .control-scroll .range-field {
+  margin-bottom: 9px;
+}
+
+.wb-lathe .control-scroll .range-top {
+  gap: 6px;
+}
+
+.wb-lathe .readout-note {
+  margin-top: 7px;
+  line-height: 1.65;
+}
+
+.wb-lathe .stage-caption code {
+  white-space: nowrap;
+}
+
+.wb-lathe .lt-legend {
+  margin-top: 9px;
+  padding: 0 2px;
+}
+
+.wb-lathe .lt-legend .legend {
+  margin-top: 0;
+  gap: 5px 13px;
+}
+
+.wb-lathe .lt-legend .legend-item {
+  gap: 5px;
+  font-size: 10px;
+}
+
+.wb-lathe .lt-legend .legend-item i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+@media (max-width: 480px) {
+  .wb-lathe .lt-presets .segmented,
+  .wb-lathe .lt-planes .segmented {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wb-lathe .lt-presets .seg-btn,
+  .wb-lathe .lt-planes .seg-btn {
+    font-size: 10.5px;
+  }
+}

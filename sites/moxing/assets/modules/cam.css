@@ -1,0 +1,83 @@
+/* cam：凸轮机构与从动件运动规律 */
+
+.wb-cam .canvas-wrap {
+  height: clamp(460px, 64vh, 640px);
+}
+
+@media (min-width: 901px) and (max-width: 1240px) {
+  .wb-cam .canvas-wrap {
+    height: clamp(540px, 70vh, 640px);
+  }
+}
+
+.wb-cam .stage-caption sub {
+  font-size: 0.72em;
+}
+
+.wb-cam .callout {
+  line-height: 1.8;
+}
+
+.wb-cam .control-foot {
+  margin-top: 9px;
+}
+
+/* 等速运动的瞬时冲击说明：仅在等速规律下显示，位于读数区下方 */
+.wb-cam .cam-impact-note {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 138, 138, 0.2);
+  border-radius: 9px;
+  background: rgba(255, 98, 98, 0.06);
+  color: rgba(244, 236, 217, 0.72);
+  font-size: 10.5px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.wb-cam .cam-impact-note[hidden] {
+  display: none;
+}
+
+.wb-cam .cam-impact-note strong {
+  color: #ffb3a8;
+  font-weight: 600;
+}
+
+.wb-cam .cam-impact-note.is-impact {
+  border-color: rgba(255, 138, 138, 0.6);
+  background: rgba(255, 98, 98, 0.16);
+  color: rgba(255, 240, 234, 0.95);
+}
+
+.wb-cam .cam-impact-note.is-impact strong {
+  color: #ff8a8a;
+}
+
+@media (min-width: 901px) {
+  .wb-cam .control-scroll {
+    max-height: none;
+    overflow-y: visible;
+  }
+}
+
+@media (max-width: 900px) {
+  .wb-cam .canvas-wrap {
+    height: clamp(480px, 66vh, 640px);
+  }
+}
+
+@media (max-width: 720px) {
+  .wb-cam .canvas-wrap {
+    height: 680px;
+  }
+  .wb-cam .stage-caption {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 430px) {
+  .wb-cam .canvas-wrap {
+    height: 660px;
+  }
+}

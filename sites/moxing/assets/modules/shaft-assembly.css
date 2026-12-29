@@ -1,0 +1,287 @@
+/* shaft-assembly：轴系零部件拆装 · 模块专属样式（全部限定在 .wb-shaft 内） */
+
+.wb-shaft .canvas-wrap {
+  height: clamp(390px, 56vh, 560px);
+}
+
+.wb-shaft .stage-tools {
+  align-items: center;
+}
+
+/* ───────── 拆装控制 ───────── */
+
+.wb-shaft .shaft-step-btns {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.wb-shaft .shaft-step-btns > div {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.wb-shaft .shaft-step-btn {
+  width: 100%;
+}
+
+.wb-shaft .shaft-step-btn:disabled {
+  opacity: 0.36;
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+}
+
+.wb-shaft .shaft-next {
+  margin-top: 7px;
+  padding: 6px 9px;
+  border: 1px dashed rgba(244, 236, 217, 0.14);
+  border-radius: 8px;
+  color: rgba(244, 236, 217, 0.6);
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+
+.wb-shaft .shaft-readouts {
+  margin-top: 11px;
+}
+
+.wb-shaft .shaft-readouts .readout:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.wb-shaft .shaft-readouts .readout-value b {
+  font-size: 14px;
+}
+
+/* ───────── 零件列表 ───────── */
+
+.wb-shaft .shaft-parts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.wb-shaft .shaft-part-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid rgba(244, 236, 217, 0.11);
+  border-radius: 8px;
+  background: rgba(244, 236, 217, 0.035);
+  color: rgba(244, 236, 217, 0.7);
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.wb-shaft .shaft-part-btn:hover {
+  border-color: rgba(244, 236, 217, 0.3);
+  background: rgba(244, 236, 217, 0.075);
+  color: rgba(244, 236, 217, 0.95);
+}
+
+.wb-shaft .shaft-part-btn.is-active {
+  border-color: rgba(255, 122, 69, 0.62);
+  background: rgba(255, 122, 69, 0.14);
+  color: #ffd4c0;
+  box-shadow: inset 0 0 0 1px rgba(255, 122, 69, 0.16);
+}
+
+.wb-shaft .shaft-part-btn i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.07);
+}
+
+.wb-shaft .shaft-part-btn span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ───────── 零件说明卡 ───────── */
+
+.wb-shaft .shaft-part {
+  font-size: 11px;
+  line-height: 1.7;
+  color: rgba(244, 236, 217, 0.62);
+}
+
+.wb-shaft .shaft-part-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+}
+
+.wb-shaft .shaft-part-head i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.wb-shaft .shaft-part-head strong {
+  color: #f4ecd9;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.wb-shaft .shaft-part-tag {
+  padding: 1px 6px;
+  border: 1px solid rgba(255, 122, 69, 0.26);
+  border-radius: 6px;
+  color: #ffb18e;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.wb-shaft .shaft-part-progress {
+  margin-bottom: 8px;
+  color: rgba(244, 236, 217, 0.36);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.wb-shaft .shaft-part-rows {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: 6px 8px;
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid rgba(244, 236, 217, 0.07);
+}
+
+.wb-shaft .shaft-part-rows dt {
+  color: rgba(244, 236, 217, 0.4);
+  font-size: 10.5px;
+  line-height: 1.75;
+}
+
+.wb-shaft .shaft-part-rows dd {
+  margin: 0;
+  color: rgba(244, 236, 217, 0.75);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.wb-shaft .shaft-part-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 11px;
+  border: 1px dashed rgba(244, 236, 217, 0.15);
+  border-radius: 10px;
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.wb-shaft .shaft-part-empty strong {
+  color: #f4ecd9;
+  font-weight: 600;
+}
+
+.wb-shaft .shaft-part-empty span {
+  color: rgba(244, 236, 217, 0.45);
+}
+
+.wb-shaft .shaft-note {
+  margin-top: 9px;
+  padding: 9px 11px;
+  border: 1px solid rgba(93, 214, 176, 0.16);
+  border-left: 2px solid #5dd6b0;
+  border-radius: 9px;
+  background: rgba(93, 214, 176, 0.05);
+  color: rgba(244, 236, 217, 0.58);
+  font-size: 10.5px;
+  line-height: 1.75;
+}
+
+.wb-shaft .shaft-note b {
+  display: block;
+  margin-bottom: 2px;
+  color: #8ee7cc;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+}
+
+/* ───────── 装配顺序 ───────── */
+
+.wb-shaft .shaft-order {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wb-shaft .shaft-order li {
+  display: grid;
+  grid-template-columns: 19px 40px minmax(0, 1fr);
+  align-items: start;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.wb-shaft .shaft-order-no {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: rgba(93, 214, 176, 0.12);
+  color: #8ee7cc;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1;
+}
+
+.wb-shaft .shaft-order-key {
+  color: #ffb18e;
+  font-weight: 650;
+}
+
+.wb-shaft .shaft-order-text {
+  color: rgba(244, 236, 217, 0.55);
+}
+
+.wb-shaft .shaft-callout {
+  margin-top: 11px;
+  font-size: 10.5px;
+}
+
+.wb-shaft .shaft-callout em {
+  color: #8ee7cc;
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* ───────── 窄屏 ───────── */
+
+@media (max-width: 900px) {
+  .wb-shaft .canvas-wrap {
+    height: clamp(340px, 54vw, 480px);
+  }
+}
+
+@media (max-width: 720px) {
+  .wb-shaft .canvas-wrap {
+    height: clamp(310px, 84vw, 400px);
+  }
+  .wb-shaft .shaft-parts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

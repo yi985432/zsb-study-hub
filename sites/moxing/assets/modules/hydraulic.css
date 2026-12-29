@@ -1,0 +1,215 @@
+/* hydraulic：液压元件与基本回路 · 模块专属样式 */
+
+.wb-hydraulic .stage-caption {
+  min-height: 36px;
+}
+
+.wb-hydraulic .readout-grid + .legend {
+  margin-top: 10px;
+}
+
+/* “进缸 / 回油箱流量”一个读数里放两个数，略缩字号保证完整显示 */
+.wb-hydraulic .readout.is-flow .readout-value b {
+  font-size: 12.5px;
+  letter-spacing: 0;
+}
+
+.wb-hydraulic .readout.is-flow .readout-value {
+  gap: 2px;
+}
+
+/* 压力阀同步对照：作为工程台第三行横跨两列 */
+.wb-hydraulic .valve-board {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: 18px 20px 18px;
+  border-top: 1px solid rgba(244, 236, 217, 0.085);
+  background:
+    radial-gradient(720px 240px at 12% 0%, rgba(255, 122, 69, 0.06), transparent 70%),
+    rgba(10, 22, 18, 0.5);
+}
+
+.wb-hydraulic .valve-board-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-bottom: 13px;
+}
+
+.wb-hydraulic .valve-board-head h3 {
+  margin: 0 0 5px;
+  color: #f4ecd9;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.wb-hydraulic .valve-board-head p {
+  max-width: 640px;
+  margin: 0;
+  color: rgba(244, 236, 217, 0.52);
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+.wb-hydraulic .valve-board-head p strong {
+  color: #ffb18e;
+  font-weight: 600;
+}
+
+.wb-hydraulic .valve-board-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 1px;
+}
+
+.wb-hydraulic .valve-board-tags span {
+  padding: 3px 9px;
+  border: 1px solid rgba(244, 236, 217, 0.12);
+  border-radius: 99px;
+  color: rgba(244, 236, 217, 0.58);
+  font-size: 10px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.wb-hydraulic .valve-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+.wb-hydraulic .valve-card {
+  min-width: 0;
+  padding: 12px 12px 11px;
+  border: 1px solid rgba(244, 236, 217, 0.085);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012));
+}
+
+.wb-hydraulic .valve-card > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 2px 9px;
+}
+
+.wb-hydraulic .vc-no {
+  color: #ffb18e;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+.wb-hydraulic .valve-card h4 {
+  flex: 1;
+  margin: 0;
+  color: #f4ecd9;
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.wb-hydraulic .vc-chip {
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  font-size: 9.5px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.wb-hydraulic .vc-chip.is-close {
+  border-color: rgba(255, 122, 69, 0.28);
+  background: rgba(255, 122, 69, 0.12);
+  color: #ffb18e;
+}
+
+.wb-hydraulic .vc-chip.is-open {
+  border-color: rgba(93, 214, 176, 0.26);
+  background: rgba(93, 214, 176, 0.1);
+  color: #8ee7cc;
+}
+
+.wb-hydraulic .valve-figure {
+  position: relative;
+  height: 178px;
+  overflow: hidden;
+  border: 1px solid rgba(244, 236, 217, 0.055);
+  border-radius: 10px;
+  background: rgba(6, 16, 13, 0.5);
+}
+
+.wb-hydraulic .valve-figure canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wb-hydraulic .valve-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 10px 2px 0;
+}
+
+.wb-hydraulic .valve-facts > div {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+
+.wb-hydraulic .valve-facts dt {
+  padding-top: 1px;
+  color: rgba(244, 236, 217, 0.36);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.7;
+}
+
+.wb-hydraulic .valve-facts dd {
+  margin: 0;
+  color: rgba(244, 236, 217, 0.68);
+  font-size: 10.5px;
+  line-height: 1.65;
+}
+
+.wb-hydraulic .valve-facts dd strong {
+  color: #ffb18e;
+  font-weight: 600;
+}
+
+.wb-hydraulic .valve-board-note {
+  margin: 13px 2px 0;
+  padding-top: 11px;
+  border-top: 1px dashed rgba(244, 236, 217, 0.09);
+  color: rgba(244, 236, 217, 0.5);
+  font-size: 11px;
+  line-height: 1.75;
+}
+
+.wb-hydraulic .valve-board-note strong {
+  color: #f1c98f;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .wb-hydraulic .valve-board {
+    padding: 14px 12px 14px;
+  }
+  .wb-hydraulic .valve-figure {
+    height: 168px;
+  }
+  .wb-hydraulic .valve-board-tags {
+    display: none;
+  }
+  .wb-hydraulic .valve-cards {
+    grid-template-columns: 1fr;
+  }
+}

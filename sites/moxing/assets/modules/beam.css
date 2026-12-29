@@ -1,0 +1,43 @@
+/* 梁的弯曲：剪力图与弯矩图 */
+.wb-beam .canvas-wrap {
+  height: clamp(560px, 72vh, 720px);
+  cursor: ew-resize;
+}
+
+.wb-beam .beam-legend-host {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(244, 236, 217, 0.075);
+}
+
+.wb-beam .beam-legend-host .legend {
+  gap: 5px 12px;
+  margin-top: 0;
+}
+
+.wb-beam .beam-reset-row {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 9px;
+}
+
+.wb-beam .beam-reset-row .tool-btn {
+  height: 27px;
+  color: rgba(244, 236, 217, 0.58);
+  font-size: 10.5px;
+}
+
+@media (max-width: 900px) {
+  .wb-beam .readout-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .wb-beam .canvas-wrap {
+    height: 590px;
+  }
+  .wb-beam .readout-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

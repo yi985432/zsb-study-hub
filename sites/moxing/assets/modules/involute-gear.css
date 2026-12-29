@@ -1,0 +1,129 @@
+/* involute-gear：渐开线与齿轮啮合 —— 模块专属样式（限定在 .wb-involute 下） */
+
+.wb-involute .canvas-wrap.is-tall {
+  height: clamp(430px, 60vh, 600px);
+  border-radius: 16px;
+}
+
+.wb-involute .stage-caption {
+  min-height: 0;
+}
+
+.wb-involute .stage-tag b {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.wb-involute .inv-mode-note {
+  margin-top: 9px;
+}
+
+/* 控制台里的分段按钮：模数/齿数较多时保持紧凑 */
+.wb-involute .seg-field {
+  margin-bottom: 10px;
+}
+
+.wb-involute .seg-btn {
+  min-width: 48px;
+}
+
+.wb-involute .inv-undercut {
+  margin-top: 9px;
+  padding: 7px 9px;
+  border: 1px solid rgba(255, 122, 69, 0.28);
+  border-left: 2px solid #ff7a45;
+  border-radius: 9px;
+  background: rgba(255, 122, 69, 0.07);
+  color: #ffb18e;
+  font-size: 10.5px;
+  line-height: 1.65;
+}
+
+/* 重合度上限提示（随 α、齿数变化） */
+.wb-involute .inv-eps-note {
+  margin-top: 9px;
+  padding: 7px 9px;
+  border: 1px solid rgba(107, 199, 232, 0.2);
+  border-left: 2px solid #6bc7e8;
+  border-radius: 9px;
+  background: rgba(107, 199, 232, 0.05);
+  color: rgba(244, 236, 217, 0.62);
+  font-size: 10.5px;
+  line-height: 1.65;
+}
+
+/* 脱离阈值 / 侧隙说明 */
+.wb-involute .inv-sep-note {
+  margin-top: 7px;
+  color: rgba(244, 236, 217, 0.46);
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+/* 读数：合并数值（d1 / d2）在窄面板里略微缩小字号，避免省略号 */
+.wb-involute .readout-grid[data-readouts-mesh] .readout-value b {
+  font-size: 13.5px;
+  letter-spacing: -0.03em;
+}
+
+.wb-involute .readout-grid[data-readouts-form] .readout-value b {
+  font-size: 15px;
+}
+
+.wb-involute [data-legend] .legend {
+  margin-top: 0;
+  gap: 7px;
+}
+
+.wb-involute [data-legend] .legend-item {
+  align-items: flex-start;
+  line-height: 1.55;
+}
+
+.wb-involute [data-legend] .legend-item i {
+  margin-top: 4px;
+}
+
+.wb-involute .callout {
+  font-size: 10.5px;
+  line-height: 1.75;
+}
+
+.wb-involute .callout code {
+  color: #ffcf9f;
+}
+
+/* 视图切换时隐藏的分区（app.css 已有全局 [hidden]，这里再做一层保险） */
+.wb-involute [hidden] {
+  display: none !important;
+}
+
+@media (max-width: 900px) {
+  .wb-involute .canvas-wrap.is-tall {
+    height: clamp(380px, 56vh, 500px);
+  }
+}
+
+@media (max-width: 720px) {
+  .wb-involute .control-panel {
+    padding-top: 14px;
+  }
+
+  .wb-involute [data-legend] .legend {
+    gap: 5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .wb-involute .canvas-wrap.is-tall {
+    height: 410px;
+  }
+
+  .wb-involute .stage-title {
+    font-size: 15px;
+  }
+
+  .wb-involute .readout-grid[data-readouts-mesh] .readout-value b {
+    font-size: 12.5px;
+  }
+}

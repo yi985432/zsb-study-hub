@@ -1,0 +1,215 @@
+/* constraints：约束反力与受力图 · 模块专属样式（全部限定在 .wb-constraints 内） */
+
+.wb-constraints .canvas-wrap {
+  height: clamp(380px, 52vh, 520px);
+}
+
+.wb-constraints .stage-tools {
+  align-items: center;
+}
+
+/* ───────── 约束图鉴 ───────── */
+
+.wb-constraints .constraint-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.wb-constraints .constraint-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 6px 8px 6px 7px;
+  border: 1px solid rgba(244, 236, 217, 0.11);
+  border-radius: 10px;
+  background: rgba(244, 236, 217, 0.035);
+  color: rgba(244, 236, 217, 0.68);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.wb-constraints .constraint-card:hover {
+  border-color: rgba(244, 236, 217, 0.28);
+  background: rgba(244, 236, 217, 0.075);
+  color: rgba(244, 236, 217, 0.95);
+}
+
+.wb-constraints .constraint-card:active {
+  transform: translateY(1px);
+}
+
+.wb-constraints .constraint-card.is-active {
+  border-color: rgba(255, 122, 69, 0.62);
+  background: rgba(255, 122, 69, 0.14);
+  color: #ffd4c0;
+  box-shadow: inset 0 0 0 1px rgba(255, 122, 69, 0.16), 0 6px 16px rgba(0, 0, 0, 0.16);
+}
+
+.wb-constraints .constraint-ico {
+  flex: none;
+  width: 42px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(244, 236, 217, 0.08);
+  border-radius: 7px;
+  background: rgba(8, 20, 16, 0.52);
+  color: rgba(244, 236, 217, 0.62);
+  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.wb-constraints .constraint-ico svg {
+  width: 40px;
+  height: 28px;
+}
+
+.wb-constraints .constraint-card.is-active .constraint-ico {
+  border-color: rgba(255, 122, 69, 0.34);
+  background: rgba(8, 20, 16, 0.35);
+  color: #ffb18e;
+}
+
+.wb-constraints .constraint-name {
+  min-width: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ───────── 逐步显示 / 倾角滑杆 ───────── */
+
+.wb-constraints .constraint-step .control-label {
+  font-size: 10.5px;
+  line-height: 1.55;
+}
+
+.wb-constraints .constraint-step .seg-btn {
+  font-size: 11px;
+  padding: 0 8px;
+}
+
+.wb-constraints .constraint-alpha {
+  margin-top: 11px;
+}
+
+.wb-constraints .constraint-alpha.is-off::after {
+  content: attr(data-off-note);
+  display: block;
+  padding: 7px 10px;
+  border: 1px dashed rgba(244, 236, 217, 0.12);
+  border-radius: 9px;
+  color: rgba(244, 236, 217, 0.36);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+/* ───────── 读数与提示 ───────── */
+
+.wb-constraints .constraint-readouts .readout {
+  min-height: 52px;
+}
+
+.wb-constraints .constraint-readouts .readout:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.wb-constraints .constraint-readouts .readout-value b {
+  font-size: 13.5px;
+}
+
+.wb-constraints .constraint-callout {
+  font-size: 11px;
+}
+
+.wb-constraints .constraint-callout-head {
+  color: rgba(244, 236, 217, 0.72);
+  line-height: 1.75;
+}
+
+.wb-constraints .constraint-callout-head strong {
+  color: #ffb18e;
+}
+
+.wb-constraints .constraint-callout-detail {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(255, 122, 69, 0.2);
+  color: rgba(244, 236, 217, 0.5);
+  font-size: 10.5px;
+  line-height: 1.75;
+}
+
+/* ───────── 自测时遮住会泄露答案的控制台内容 ───────── */
+
+.wb-constraints .quiz-only-note {
+  display: none;
+}
+
+.wb-constraints.is-quizzing .quiz-only-note {
+  display: block;
+  margin: 2px 0 12px;
+  padding: 10px 12px;
+  border: 1px dashed rgba(93, 214, 176, 0.32);
+  border-radius: 10px;
+  background: rgba(93, 214, 176, 0.05);
+  color: rgba(244, 236, 217, 0.64);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.wb-constraints.is-quizzing .control-scroll,
+.wb-constraints.is-quizzing .stage-tag {
+  display: none;
+}
+
+/* ───────── 窄屏 ───────── */
+
+@media (max-width: 900px) {
+  .wb-constraints .canvas-wrap {
+    height: clamp(330px, 52vw, 450px);
+  }
+}
+
+@media (max-width: 720px) {
+  .wb-constraints .canvas-wrap {
+    height: clamp(300px, 82vw, 380px);
+  }
+  /* 自测时把画布加高，浮层与高亮图各占一块，避免选项被挤到看不见 */
+  .wb-constraints.is-quizzing .canvas-wrap {
+    height: 470px;
+  }
+  .wb-constraints .label-quiz {
+    max-height: 58%;
+    padding: 11px;
+  }
+  .wb-constraints .label-quiz .quiz-meta {
+    margin-top: 4px;
+  }
+  .wb-constraints .label-quiz .quiz-question {
+    margin: 6px 0 8px;
+    font-size: 12px;
+  }
+  .wb-constraints .label-quiz .quiz-options {
+    gap: 4px;
+  }
+  .wb-constraints .label-quiz .quiz-option {
+    min-height: 32px;
+    padding: 5px 8px;
+  }
+  .wb-constraints .label-quiz .quiz-foot {
+    margin-top: 8px;
+  }
+  .wb-constraints .constraint-card {
+    min-height: 44px;
+  }
+  .wb-constraints .constraint-name {
+    font-size: 11px;
+  }
+}

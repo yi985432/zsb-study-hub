@@ -1,0 +1,270 @@
+/* gear-forces：齿轮与蜗杆的空间受力（作用域 .wb-gearforce） */
+
+.wb-gearforce [hidden] {
+  display: none !important;
+}
+
+/* ── 控制台：成对滑块，减少纵向占用 ── */
+.wb-gearforce .control-section {
+  padding-bottom: 11px;
+}
+
+.wb-gearforce .control-section + .control-section {
+  padding-top: 11px;
+}
+
+.wb-gearforce .control-heading {
+  margin-bottom: 7px;
+}
+
+.wb-gearforce .gf-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 14px;
+  align-items: start;
+}
+
+.wb-gearforce .gf-pair .range-field {
+  margin-bottom: 10px;
+}
+
+.wb-gearforce [data-beta] .range-field,
+.wb-gearforce [data-gamma] .range-field {
+  margin-bottom: 10px;
+}
+
+.wb-gearforce [data-turn] .seg-field {
+  margin-bottom: 9px;
+}
+
+.wb-gearforce .seg-btn {
+  min-height: 29px;
+}
+
+/* 四项读数排成一行，避免控制台在蜗杆模式下需要滚动 */
+.wb-gearforce .readout-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.wb-gearforce .readout {
+  padding: 6px 7px;
+  border-radius: 9px;
+}
+
+.wb-gearforce .readout-label {
+  font-size: 9.5px;
+}
+
+.wb-gearforce .readout-value {
+  margin-top: 2px;
+  gap: 2px;
+}
+
+.wb-gearforce .readout-value b {
+  font-size: 13px;
+}
+
+.wb-gearforce .readout-value small {
+  font-size: 8.5px;
+}
+
+.wb-gearforce .gf-readout-note {
+  margin: 8px 0 0;
+  color: rgba(244, 236, 217, 0.42);
+  font-size: 10.5px;
+  line-height: 1.65;
+}
+
+.wb-gearforce .gf-readout-note sub {
+  font-size: 8.5px;
+}
+
+/* ── 蜗杆模式：T2 取法 + 能量守恒 / 自洽校核 ── */
+.wb-gearforce [data-t2-mode] .seg-field {
+  margin-bottom: 7px;
+}
+
+.wb-gearforce [data-t2-mode] .seg-btn {
+  min-height: 28px;
+  padding-left: 9px;
+  padding-right: 9px;
+  font-size: 10.5px;
+}
+
+.wb-gearforce .gf-consistency {
+  margin: 2px 0 10px;
+  padding: 8px 10px;
+  border: 1px solid rgba(93, 214, 176, 0.22);
+  border-left: 2px solid #5dd6b0;
+  border-radius: 9px;
+  background: rgba(93, 214, 176, 0.06);
+  color: rgba(244, 236, 217, 0.72);
+  font-size: 10.5px;
+  line-height: 1.68;
+}
+
+.wb-gearforce .gf-consistency b {
+  color: #fff6e6;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-gearforce .gf-consistency sub,
+.wb-gearforce .gf-consistency sup {
+  font-size: 8.5px;
+  line-height: 0;
+}
+
+.wb-gearforce .gf-consistency.is-bad {
+  border-color: rgba(255, 98, 98, 0.38);
+  border-left-color: #ff6262;
+  background: rgba(255, 98, 98, 0.09);
+  color: #ffd2c9;
+}
+
+.wb-gearforce .gf-consistency.is-bad b {
+  color: #ffb6aa;
+}
+
+/* ── 底部三张模型内小卡：公式 / 方向判据 / 反作用 ── */
+.wb-gearforce .gf-strip {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+  padding: 14px 18px 16px;
+  border-top: 1px solid rgba(244, 236, 217, 0.08);
+  background: rgba(244, 236, 217, 0.018);
+}
+
+.wb-gearforce .gf-card {
+  min-width: 0;
+  padding: 11px 12px 12px;
+  border: 1px solid rgba(244, 236, 217, 0.085);
+  border-radius: 12px;
+  background: rgba(244, 236, 217, 0.022);
+}
+
+.wb-gearforce .gf-card h4 {
+  margin: 0 0 8px;
+  color: rgba(244, 236, 217, 0.44);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  line-height: 1.5;
+}
+
+.wb-gearforce .gf-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: rgba(244, 236, 217, 0.68);
+  font-size: 10.5px;
+  line-height: 1.72;
+}
+
+.wb-gearforce .gf-line + .gf-line {
+  margin-top: 5px;
+}
+
+.wb-gearforce .gf-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-top: 6.5px;
+  border-radius: 99px;
+}
+
+.wb-gearforce .gf-eq {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.wb-gearforce .gf-eq b {
+  color: #fff6e6;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-gearforce .gf-eq sub,
+.wb-gearforce .gf-eq sup {
+  font-size: 8.5px;
+  line-height: 0;
+}
+
+/* ── 隐藏标注 · 自测：隐藏会泄露答案的文字面板，保留版面不跳动 ── */
+.wb-gearforce.is-quizzing .gf-strip,
+.wb-gearforce.is-quizzing .readout-grid,
+.wb-gearforce.is-quizzing .gf-readout-note,
+.wb-gearforce.is-quizzing .stage-caption {
+  visibility: hidden;
+}
+
+.wb-gearforce.is-mode-locked .seg-btn {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.wb-gearforce .self-test-btn {
+  margin-left: 0;
+}
+
+/* 宽屏（≥ 901px，工程台为左右两栏）：自测浮层固定到页面右侧，完全不遮挡 3D 画布 */
+@media (min-width: 901px) {
+  .wb-gearforce .label-quiz {
+    position: fixed;
+    top: 84px;
+    right: 20px;
+    width: 322px;
+    max-height: calc(100vh - 104px);
+    z-index: 70;
+  }
+}
+
+/* ── 窄屏：读数恢复两列，三张卡片纵向堆叠 ── */
+@media (max-width: 900px) {
+  .wb-gearforce .readout-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .wb-gearforce .readout {
+    padding: 7px 9px;
+    border-radius: 11px;
+  }
+
+  .wb-gearforce .readout-label {
+    font-size: 10px;
+  }
+
+  .wb-gearforce .readout-value {
+    margin-top: 3px;
+    gap: 3px;
+  }
+
+  .wb-gearforce .readout-value b {
+    font-size: 15px;
+  }
+
+  .wb-gearforce .readout-value small {
+    font-size: 9.5px;
+  }
+}
+
+@media (max-width: 760px) {
+  .wb-gearforce .gf-strip {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+    padding: 12px 12px 13px;
+  }
+
+  .wb-gearforce .gf-card {
+    padding: 10px 11px 11px;
+  }
+
+  .wb-gearforce .gf-line {
+    font-size: 10.5px;
+  }
+}

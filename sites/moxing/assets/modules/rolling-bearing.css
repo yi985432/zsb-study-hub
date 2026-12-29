@@ -1,0 +1,182 @@
+/* rolling-bearing：滚动轴承结构与承载方向 · 模块专属样式（全部限定在 .wb-bearing 内） */
+
+.wb-bearing .canvas-wrap {
+  height: clamp(390px, 56vh, 560px);
+}
+
+.wb-bearing .stage-tools {
+  align-items: center;
+}
+
+/* ───────── 类型切换 / 爆炸滑杆 ───────── */
+
+.wb-bearing .seg-btn {
+  padding: 0 6px;
+  font-size: 11px;
+}
+
+.wb-bearing .range-field {
+  margin-top: 2px;
+}
+
+/* ───────── 读数 ───────── */
+
+.wb-bearing .bearing-readouts .readout.is-wide {
+  grid-column: 1 / -1;
+}
+
+.wb-bearing .bearing-readouts .readout.is-wide .readout-value b {
+  font-size: 13.5px;
+  white-space: normal;
+  overflow: visible;
+  line-height: 1.45;
+}
+
+.wb-bearing .bearing-readouts .readout {
+  min-height: 52px;
+}
+
+.wb-bearing [data-legend] {
+  margin-top: 8px;
+}
+
+.wb-bearing [data-legend] .legend {
+  margin-top: 0;
+  gap: 5px 12px;
+}
+
+.wb-bearing [data-legend] .legend-item {
+  font-size: 10px;
+}
+
+/* ───────── 类型对比表 ───────── */
+
+.wb-bearing .bearing-table-wrap {
+  overflow-x: auto;
+  margin: 0 -2px;
+  padding: 0 2px;
+}
+
+.wb-bearing .bearing-table {
+  width: 100%;
+  font-size: 10.5px;
+  table-layout: auto;
+}
+
+.wb-bearing .bearing-table th {
+  padding: 5px 5px;
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+
+.wb-bearing .bearing-table td {
+  padding: 6px 5px;
+  white-space: nowrap;
+  color: rgba(244, 236, 217, 0.62);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.wb-bearing .bearing-table td strong {
+  font-weight: 600;
+  color: rgba(244, 236, 217, 0.86);
+}
+
+.wb-bearing .bearing-table th:first-child,
+.wb-bearing .bearing-table td:first-child {
+  white-space: normal;
+  line-height: 1.45;
+}
+
+.wb-bearing .bearing-table-note {
+  margin-top: 7px;
+  color: rgba(244, 236, 217, 0.42);
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.wb-bearing .bearing-table tbody tr {
+  cursor: pointer;
+}
+
+.wb-bearing .bearing-table tbody tr:hover td {
+  background: rgba(244, 236, 217, 0.055);
+}
+
+.wb-bearing .bearing-table tbody tr.is-active td {
+  background: rgba(255, 122, 69, 0.13);
+  color: #ffd0b8;
+}
+
+.wb-bearing .bearing-table tbody tr.is-active td strong {
+  color: #ffd0b8;
+}
+
+.wb-bearing .bearing-table tbody tr.is-active td:first-child {
+  box-shadow: inset 2px 0 0 #ff7a45;
+}
+
+/* ───────── 类型特点 ───────── */
+
+.wb-bearing .bearing-callout-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin-bottom: 6px;
+}
+
+.wb-bearing .bearing-callout-head strong {
+  color: #ffb18e;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.wb-bearing .bearing-callout-head span {
+  color: rgba(244, 236, 217, 0.4);
+  font-size: 10px;
+}
+
+.wb-bearing .bearing-callout-body {
+  color: rgba(244, 236, 217, 0.62);
+  font-size: 10.5px;
+  line-height: 1.78;
+}
+
+/* ───────── 窄屏 ───────── */
+
+@media (max-width: 900px) {
+  .wb-bearing .canvas-wrap {
+    height: clamp(340px, 54vw, 480px);
+  }
+}
+
+@media (max-width: 720px) {
+  .wb-bearing .canvas-wrap {
+    height: clamp(300px, 82vw, 380px);
+  }
+  /* 自测时加高画布：上半区显示高亮模型，下半区放题目与选项 */
+  .wb-bearing.is-quizzing .canvas-wrap {
+    height: 480px;
+  }
+  .wb-bearing .label-quiz {
+    max-height: 58%;
+    padding: 11px;
+  }
+  .wb-bearing .label-quiz .quiz-meta {
+    margin-top: 4px;
+  }
+  .wb-bearing .label-quiz .quiz-question {
+    margin: 6px 0 8px;
+    font-size: 12px;
+  }
+  .wb-bearing .label-quiz .quiz-options {
+    gap: 4px;
+  }
+  .wb-bearing .label-quiz .quiz-option {
+    min-height: 32px;
+    padding: 5px 8px;
+  }
+  .wb-bearing .label-quiz .quiz-foot {
+    margin-top: 8px;
+  }
+}

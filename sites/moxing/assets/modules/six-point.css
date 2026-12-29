@@ -1,0 +1,265 @@
+/* six-point：六点定位与自由度 3D 模型 */
+
+.wb-sixpoint .sp-presets .segmented {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.wb-sixpoint .sp-presets .seg-btn {
+  min-height: 31px;
+  padding: 2px 6px;
+  line-height: 1.3;
+  white-space: normal;
+}
+
+.wb-sixpoint .sp-presets .seg-btn:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.wb-sixpoint .sp-preset-note {
+  margin-top: 8px;
+  line-height: 1.7;
+}
+
+.wb-sixpoint .sp-hint {
+  margin-top: 9px;
+  line-height: 1.7;
+}
+
+.wb-sixpoint .sp-analysis {
+  margin-top: 9px;
+  line-height: 1.7;
+  color: rgba(244, 236, 217, 0.52);
+}
+
+/* 结果旁的前提：默认按限制全部六个自由度判定，避免把“少于 6 个”绝对化为欠定位 */
+.wb-sixpoint .sp-premise {
+  margin: 0 0 8px;
+  padding: 7px 9px;
+  border-left: 2px solid rgba(255, 204, 102, 0.7);
+  border-radius: 0 8px 8px 0;
+  background: rgba(255, 204, 102, 0.075);
+  color: rgba(244, 236, 217, 0.82);
+  font-size: 10.5px;
+  line-height: 1.65;
+}
+
+.wb-sixpoint .sp-premise strong {
+  color: #ffcc66;
+}
+
+.wb-sixpoint .sp-coord {
+  margin-top: 8px;
+  line-height: 1.7;
+}
+
+/* 图例 */
+.wb-sixpoint .sp-legend {
+  margin-top: 9px;
+  padding: 0 2px;
+}
+
+.wb-sixpoint .sp-legend .legend {
+  margin-top: 0;
+  gap: 5px 13px;
+}
+
+.wb-sixpoint .sp-legend .legend-item {
+  gap: 5px;
+  font-size: 10px;
+}
+
+.wb-sixpoint .sp-legend .legend-item i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.wb-sixpoint .stage-caption code {
+  white-space: nowrap;
+}
+
+/* 支承点开关 */
+.wb-sixpoint .sp-support-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.wb-sixpoint .sp-support-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wb-sixpoint .sp-group-name {
+  flex: none;
+  width: 30px;
+  color: rgba(244, 236, 217, 0.5);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.wb-sixpoint .sp-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wb-sixpoint .sp-chip {
+  min-width: 34px;
+  height: 30px;
+  padding: 0 7px;
+  border: 1px solid rgba(244, 236, 217, 0.16);
+  border-radius: 8px;
+  background: rgba(244, 236, 217, 0.03);
+  color: rgba(244, 236, 217, 0.55);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.wb-sixpoint .sp-chip.is-extra {
+  border-style: dashed;
+}
+
+.wb-sixpoint .sp-chip:hover {
+  border-color: rgba(244, 236, 217, 0.36);
+  background: rgba(244, 236, 217, 0.08);
+  color: #fff8ec;
+}
+
+.wb-sixpoint .sp-chip.is-on {
+  border-color: transparent;
+  background: var(--sp-c, #f2b84b);
+  color: #0b1714;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.wb-sixpoint .sp-chip.is-on.is-extra {
+  box-shadow: 0 0 0 2px rgba(244, 236, 217, 0.22), 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.wb-sixpoint .sp-chip:focus-visible {
+  outline: 2px solid #ffb18e;
+  outline-offset: 2px;
+}
+
+/* 逐个放置 */
+.wb-sixpoint .sp-step-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+
+.wb-sixpoint .sp-step-note {
+  margin: 0;
+  min-height: 34px;
+  line-height: 1.7;
+}
+
+/* 六个自由度 */
+.wb-sixpoint .sp-dof-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.wb-sixpoint .sp-dof {
+  min-width: 0;
+  padding: 6px 8px 7px;
+  border: 1px solid rgba(244, 236, 217, 0.09);
+  border-radius: 9px;
+  background: rgba(244, 236, 217, 0.03);
+}
+
+.wb-sixpoint .sp-dof-key {
+  color: rgba(244, 236, 217, 0.92);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.wb-sixpoint .sp-dof-key span {
+  display: block;
+  margin-top: 1px;
+  color: rgba(244, 236, 217, 0.38);
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  font-weight: 400;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wb-sixpoint .sp-dof-state {
+  margin-top: 4px;
+  color: rgba(244, 236, 217, 0.5);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.wb-sixpoint .sp-dof.is-fixed {
+  border-color: rgba(93, 214, 176, 0.22);
+  background: rgba(93, 214, 176, 0.05);
+}
+
+.wb-sixpoint .sp-dof.is-fixed .sp-dof-state {
+  color: #8be5c9;
+}
+
+.wb-sixpoint .sp-dof.is-free {
+  border-color: rgba(255, 204, 102, 0.3);
+  background: rgba(255, 204, 102, 0.05);
+}
+
+.wb-sixpoint .sp-dof.is-free .sp-dof-state {
+  color: #ffcc66;
+}
+
+.wb-sixpoint .sp-dof.is-coupled {
+  border-color: rgba(182, 156, 255, 0.3);
+  background: rgba(182, 156, 255, 0.05);
+}
+
+.wb-sixpoint .sp-dof.is-coupled .sp-dof-state {
+  color: #c5b3ff;
+}
+
+.wb-sixpoint .callout {
+  line-height: 1.75;
+}
+
+/* 自测进行中：隐藏会泄露答案的文字与判定读数，禁止改动方案 */
+.wb-sixpoint.is-quizzing .sp-hint,
+.wb-sixpoint.is-quizzing .sp-preset-note,
+.wb-sixpoint.is-quizzing .sp-readout-section,
+.wb-sixpoint.is-quizzing .sp-callout-section {
+  display: none;
+}
+
+.wb-sixpoint.is-quizzing .sp-lock {
+  opacity: 0.5;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (max-width: 480px) {
+  .wb-sixpoint .sp-dof-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wb-sixpoint .sp-presets .seg-btn {
+    font-size: 10.5px;
+  }
+  .wb-sixpoint .sp-legend .legend-item {
+    font-size: 9.5px;
+  }
+}

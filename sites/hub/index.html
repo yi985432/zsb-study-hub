@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学习工作台</title>
+<meta name="description" content="选择进入：回炉 · 个人刷题记忆工作台，或 机械基础刷题（旧版）">
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --bg2: #e9edf7;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --brand: #4f46e5;
+    --brand2: #7c3aed;
+    --brand-soft: #eef2ff;
+    --amber: #b45309;
+    --amber-soft: #fef3c7;
+    --teal: #0f766e;
+    --teal-soft: #ccfbf1;
+    --rose: #be123c;
+    --rose-soft: #ffe4e6;
+    --blue: #1d4ed8;
+    --blue-soft: #dbeafe;
+    --shadow: 0 10px 30px rgba(30, 41, 59, .08), 0 2px 6px rgba(30, 41, 59, .05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1220;
+      --bg2: #161a2e;
+      --card: #1b2036;
+      --text: #e7eaf6;
+      --muted: #9aa3c0;
+      --line: #2c3350;
+      --brand: #818cf8;
+      --brand2: #a78bfa;
+      --brand-soft: #23284a;
+      --amber: #fbbf24;
+      --amber-soft: #3a2f14;
+      --teal: #5eead4;
+      --teal-soft: #123a36;
+      --rose: #fb7185;
+      --rose-soft: #3b1420;
+      --blue: #60a5fa;
+      --blue-soft: #16264a;
+      --shadow: 0 12px 34px rgba(0, 0, 0, .45);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(900px 520px at 15% -10%, color-mix(in srgb, var(--brand) 22%, transparent), transparent 62%),
+      radial-gradient(800px 480px at 95% 0%, color-mix(in srgb, var(--brand2) 18%, transparent), transparent 60%),
+      linear-gradient(180deg, var(--bg), var(--bg2));
+    display: flex; align-items: center; justify-content: center;
+    padding: 28px 16px;
+    min-height: 100vh;
+  }
+  .wrap { width: 100%; max-width: 1280px; }
+  header { text-align: center; margin-bottom: 26px; }
+  header .kicker {
+    display: inline-block; font-size: 12px; letter-spacing: .14em; font-weight: 700;
+    color: var(--brand); background: var(--brand-soft); padding: 5px 12px; border-radius: 999px;
+  }
+  header h1 { font-size: clamp(26px, 5vw, 36px); margin: 14px 0 8px; letter-spacing: .02em; }
+  header p { color: var(--muted); font-size: 15px; }
+  .cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; align-items: stretch; }
+  @media (max-width: 1240px) { .cards { grid-template-columns: repeat(3, 1fr); max-width: 900px; margin: 0 auto; } }
+  @media (max-width: 900px)  { .cards { grid-template-columns: repeat(2, 1fr); max-width: 680px; } }
+  @media (max-width: 600px)  { .cards { grid-template-columns: 1fr; max-width: 560px; } }
+  .card {
+    display: flex; flex-direction: column;
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    padding: 22px 18px 20px; box-shadow: var(--shadow);
+    text-decoration: none; color: inherit; position: relative; overflow: hidden;
+    transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  }
+  .card:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); }
+  .card:active { transform: translateY(-1px); }
+  .card:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+  .card::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px;
+    background: linear-gradient(90deg, var(--brand), var(--brand2));
+  }
+  .card.old::after { background: linear-gradient(90deg, #f59e0b, #f97316); }
+  .card.pol::after { background: linear-gradient(90deg, #0f766e, #0d9488); }
+  .card.math::after { background: linear-gradient(90deg, #be123c, #e11d48); }
+  .card.lab::after { background: linear-gradient(90deg, #1d4ed8, #3b82f6); }
+  .tags { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; }
+  .tag {
+    font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    color: var(--brand); background: var(--brand-soft);
+  }
+  .card.old .tag { color: var(--amber); background: var(--amber-soft); }
+  .card.pol .tag { color: var(--teal); background: var(--teal-soft); }
+  .card.math .tag { color: var(--rose); background: var(--rose-soft); }
+  .card.lab .tag { color: var(--blue); background: var(--blue-soft); }
+  .card h2 { font-size: 20px; line-height: 1.35; margin-bottom: 8px; }
+  .card p.desc { color: var(--muted); font-size: 14px; line-height: 1.75; flex: 1; margin-bottom: 18px; }
+  .points { list-style: none; margin: 0 0 20px; display: flex; flex-direction: column; gap: 7px; }
+  .points li { font-size: 13.5px; color: var(--text); padding-left: 20px; position: relative; line-height: 1.55; }
+  .points li::before {
+    content: ""; position: absolute; left: 2px; top: 7px; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--brand);
+  }
+  .card.old .points li::before { background: #f59e0b; }
+  .card.pol .points li::before { background: #0d9488; }
+  .card.math .points li::before { background: #e11d48; }
+  .card.lab .points li::before { background: #3b82f6; }
+  .go {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 46px; padding: 0 20px; border-radius: 12px; font-size: 15.5px; font-weight: 700;
+    color: #fff; background: linear-gradient(90deg, var(--brand), var(--brand2));
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--brand) 30%, transparent);
+    align-self: flex-start; min-width: 156px;
+    transition: filter .15s ease;
+  }
+  .card:hover .go { filter: brightness(1.08); }
+  .card.old .go { background: linear-gradient(90deg, #f59e0b, #ea580c); box-shadow: 0 6px 16px rgba(234, 88, 12, .25); }
+  .card.pol .go { background: linear-gradient(90deg, #0f766e, #0d9488); box-shadow: 0 6px 16px rgba(13, 148, 136, .25); }
+  .card.math .go { background: linear-gradient(90deg, #be123c, #e11d48); box-shadow: 0 6px 16px rgba(225, 29, 72, .25); }
+  .card.lab .go { background: linear-gradient(90deg, #1d4ed8, #3b82f6); box-shadow: 0 6px 16px rgba(37, 99, 235, .25); }
+  .go::after { content: "→"; font-size: 17px; transition: transform .15s ease; }
+  .card:hover .go::after { transform: translateX(3px); }
+  footer {
+    margin-top: 22px; text-align: center; color: var(--muted); font-size: 12.5px; line-height: 1.9;
+  }
+  footer .sep { opacity: .5; margin: 0 6px; }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <span class="kicker">学习工作台</span>
+      <h1>今天想刷哪一个？</h1>
+      <p>五个页面都在，点进去就行。数据各自独立，互不影响。</p>
+    </header>
+
+    <div class="cards">
+      <a class="card new" href="/huilu/">
+        <div class="tags"><span class="tag">新版 · 推荐</span></div>
+        <h2>回炉 · 个人刷题记忆工作台</h2>
+        <p class="desc">面向《机械工程基础》与政治的记忆型题库，带复习曲线、考频筛选、进度统计与数据备份。</p>
+        <ul class="points">
+          <li>5995 题内置题库，零外部依赖</li>
+          <li>记忆曲线复习 + 考频三档筛选</li>
+          <li>支持导出 PDF、备份 / 恢复进度</li>
+          <li>界面适配手机与电脑，可添加到主屏（HTTPS 下）</li>
+        </ul>
+        <span class="go">进入回炉</span>
+      </a>
+
+      <a class="card old" href="/jixie/">
+        <div class="tags"><span class="tag">旧版 · 轻量</span></div>
+        <h2>机械基础刷题</h2>
+        <p class="desc">广东普通专升本（专插本）机械工程基础刷题器，单页开箱即刷，适合随手练手。</p>
+        <ul class="points">
+          <li>机械工程基础专项刷题</li>
+          <li>单文件、打开即用，无需加载题库</li>
+          <li>原有进度不受新版影响</li>
+        </ul>
+        <span class="go">进入旧版</span>
+      </a>
+
+      <a class="card pol" href="/zhengzhi/">
+        <div class="tags"><span class="tag">政治 · 通读</span></div>
+        <h2>毛概与习概 · 知识脉络</h2>
+        <p class="desc">把《毛泽东思想和中国特色社会主义理论体系概论》与《习近平新时代中国特色社会主义思想概论》串成一张可检索的通读地图。</p>
+        <ul class="points">
+          <li>同一问题，毛概 / 习概两课对照</li>
+          <li>按教材章节回查，时间线梳理</li>
+          <li>常用检索与收藏夹，随时定位考点</li>
+          <li>内置单选 / 多选自测，即时看对错</li>
+        </ul>
+        <span class="go">进入知识脉络</span>
+      </a>
+
+      <a class="card math" href="/gaoshu/">
+        <div class="tags"><span class="tag">高数 · 例题</span></div>
+        <h2>高等数学 · 第八版考点例题册</h2>
+        <p class="desc">同济《高等数学》第八版考点与典型例题合集，按教材上、下册章节顺序编排，广东专升本 2027–2028 适用。</p>
+        <ul class="points">
+          <li>按教材上下册章节顺序编排</li>
+          <li>考点梳理 + 典型例题 + 答案解析</li>
+          <li>内置章节筛选与关键词搜索</li>
+          <li>公式本地渲染，单文件可离线 / 打印</li>
+        </ul>
+        <span class="go">进入高数例题册</span>
+      </a>
+
+      <a class="card lab" href="/moxing/">
+        <div class="tags"><span class="tag">模型 · 动手玩</span></div>
+        <h2>机械工程基础 · 交互模型</h2>
+        <p class="desc">按《机械工程基础》（第 5 版）教材章节顺序做的 20 个交互模型：参数拖动、运动仿真、3D 拆装，看懂原理比背公式快。</p>
+        <ul class="points">
+          <li>按教材十章编排，20 个可交互模型</li>
+          <li>滑块调参，图形与读数实时联动</li>
+          <li>运动仿真可暂停 / 调速，3D 可拖拽旋转</li>
+          <li>纯原生实现，无第三方库，离线可用</li>
+        </ul>
+        <span class="go">进入交互模型</span>
+      </a>
+    </div>
+
+    <footer>
+      各页面的进度 / 收藏分别保存在当前浏览器的本地存储里，互不相通
+      <span class="sep">·</span>
+      换设备或清除网站数据会丢失数据，重要内容请及时备份
+    </footer>
+  </main>
+</body>
+</html>

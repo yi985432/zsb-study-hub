@@ -1,0 +1,5 @@
+Bundled for offline export features (all MIT licensed):
+- jsPDF 2.5.2 (PDF generation) — https://github.com/parallax/jsPDF
+- html2canvas 1.4.1 (HTML -> canvas for PDF pages) — https://github.com/niklasvh/html2canvas
+- JSZip 3.10.1 (Anki .apkg zip container) — https://github.com/Stuk/jszip
+- sql.js 1.11.0 (SQLite compiled to WebAssembly, creates collection.anki2) — https://github.com/sql-js/sql.js

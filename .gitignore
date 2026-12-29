@@ -1,0 +1,26 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# build artifacts
+build/
+.gradle/
+local.properties
+__pycache__/
+*.pyc
+
+# logs / temp
+*.log
+*.tmp
+*.bak
+*.bak-*
+*.prev
+
+# 本地 SSH 配置（含服务器地址与密钥路径，不入库）
+ssh/aliyun.config
+ssh/*.config
+
+# 部署脚本本地临时文件
+tmp/

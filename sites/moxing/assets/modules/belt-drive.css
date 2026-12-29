@@ -1,0 +1,171 @@
+/* belt-drive：带传动的弹性滑动与打滑 —— 模块专属样式（限定在 .wb-belt 下） */
+
+.wb-belt .canvas-wrap.is-tall {
+  height: clamp(470px, 63vh, 600px);
+  border-radius: 16px;
+}
+
+.wb-belt .stage-caption {
+  min-height: 0;
+}
+
+.wb-belt .stage-tag b {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* 应力分布小图 */
+.wb-belt .belt-stress {
+  margin-top: 10px;
+}
+
+.wb-belt .belt-stress-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 14px;
+  margin-bottom: 6px;
+  padding: 0 2px;
+}
+
+.wb-belt .belt-stress-title {
+  color: rgba(244, 236, 217, 0.74);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.wb-belt .belt-stress-title small {
+  margin-left: 6px;
+  color: rgba(244, 236, 217, 0.4);
+  font-size: 9.5px;
+  font-weight: 500;
+}
+
+.wb-belt .belt-stress-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 11px;
+  color: rgba(244, 236, 217, 0.55);
+  font-size: 10px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.wb-belt .belt-stress-legend i.lg {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+
+.wb-belt .belt-stress-legend .lg-t {
+  background: #5dd6b0;
+}
+
+.wb-belt .belt-stress-legend .lg-c {
+  background: #7ea6ff;
+}
+
+.wb-belt .belt-stress-legend .lg-b {
+  background: #ff7a45;
+}
+
+.wb-belt .belt-stress-legend .lg-s {
+  width: 12px !important;
+  height: 2px !important;
+  border-radius: 99px !important;
+  background: #f4ecd9;
+  vertical-align: 2px !important;
+}
+
+.wb-belt .belt-stress-plot {
+  height: 152px;
+  overflow: hidden;
+  border: 1px solid rgba(244, 236, 217, 0.085);
+  border-radius: 13px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(38, 84, 72, 0.32), transparent 62%),
+    rgba(8, 20, 16, 0.62);
+}
+
+/* 控制台 */
+.wb-belt .legend {
+  margin-top: 0;
+}
+
+.wb-belt .range-field {
+  margin-bottom: 11px;
+}
+
+.wb-belt .panel-note {
+  margin-top: 2px;
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.wb-belt .readout-grid .readout-value b {
+  font-size: 14px;
+}
+
+.wb-belt .readout-grid[data-readouts] {
+  gap: 7px 8px;
+}
+
+.wb-belt .callout {
+  font-size: 10.5px;
+  line-height: 1.75;
+}
+
+.wb-belt .callout sup,
+.wb-belt .callout sub {
+  font-size: 9px;
+  line-height: 0;
+}
+
+.wb-belt .callout code {
+  color: #ffcf9f;
+}
+
+.wb-belt [hidden] {
+  display: none !important;
+}
+
+@media (max-width: 900px) {
+  .wb-belt .canvas-wrap.is-tall {
+    height: clamp(430px, 58vh, 520px);
+  }
+}
+
+@media (max-width: 720px) {
+  .wb-belt .belt-stress-title small {
+    display: block;
+    margin-left: 0;
+  }
+
+  .wb-belt .belt-stress-legend {
+    gap: 2px 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .wb-belt .canvas-wrap.is-tall {
+    height: 470px;
+  }
+
+  .wb-belt .belt-stress-plot {
+    height: 140px;
+  }
+
+  .wb-belt .stage-title {
+    font-size: 15px;
+  }
+
+  .wb-belt .readout-grid .readout-value b {
+    font-size: 13px;
+  }
+}

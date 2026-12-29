@@ -1,0 +1,121 @@
+/* casting：铸造凝固、补缩与缺陷 · 模块专属样式 */
+
+.wb-casting .cast-replay {
+  height: 30px;
+}
+
+.wb-casting .readout-grid + .legend {
+  margin-top: 10px;
+}
+
+.wb-casting .legend-item i {
+  box-shadow: inset 0 0 0 1px rgba(244, 236, 217, 0.18);
+}
+
+/* 铸件结构工艺性：工程台第三行横跨两列 */
+.wb-casting .cast-notes {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: 17px 20px 18px;
+  border-top: 1px solid rgba(244, 236, 217, 0.085);
+  background:
+    radial-gradient(720px 240px at 12% 0%, rgba(93, 214, 176, 0.05), transparent 70%),
+    rgba(10, 22, 18, 0.5);
+}
+
+.wb-casting .cast-notes-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 24px;
+  margin-bottom: 12px;
+}
+
+.wb-casting .cast-notes-head h3 {
+  margin: 0;
+  color: #f4ecd9;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.wb-casting .cast-notes-head p {
+  max-width: 640px;
+  margin: 0;
+  color: rgba(244, 236, 217, 0.5);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.wb-casting .cast-note-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 12px;
+}
+
+.wb-casting .cast-note-card {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 11px 13px;
+  border: 1px solid rgba(244, 236, 217, 0.085);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012));
+}
+
+.wb-casting .cast-note-card.is-warn {
+  border-color: rgba(255, 122, 69, 0.2);
+}
+
+.wb-casting .cast-note-card.is-good {
+  border-color: rgba(93, 214, 176, 0.2);
+}
+
+.wb-casting .cast-note-card svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 9px;
+}
+
+.wb-casting .cast-note-card strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #ffd08f;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.wb-casting .cast-note-card.is-good strong {
+  color: #9fe6c8;
+}
+
+.wb-casting .cast-note-card p {
+  margin: 0;
+  color: rgba(244, 236, 217, 0.62);
+  font-size: 10.5px;
+  line-height: 1.7;
+}
+
+@media (max-width: 720px) {
+  .wb-casting .cast-notes {
+    padding: 14px 12px 14px;
+  }
+  .wb-casting .cast-note-grid {
+    grid-template-columns: 1fr;
+  }
+  .wb-casting .cast-note-card {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px 10px;
+  }
+}
+
+@media (max-width: 400px) {
+  .wb-casting .cast-note-card {
+    grid-template-columns: 1fr;
+  }
+}

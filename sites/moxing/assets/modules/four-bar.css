@@ -1,0 +1,48 @@
+/* 铰链四杆机构 */
+.wb-fourbar .fb-inline-tools {
+  display: flex;
+  gap: 6px;
+  margin-top: 5px;
+}
+
+.wb-fourbar .fb-inline-tools .tool-btn {
+  height: 27px;
+  color: rgba(244, 236, 217, 0.58);
+  font-size: 10.5px;
+}
+
+.wb-fourbar .fb-driver-note {
+  margin-top: 5px;
+}
+
+.wb-fourbar .fb-trace-toggle {
+  margin-top: 7px;
+  height: 28px;
+  width: 100%;
+}
+
+.wb-fourbar .fb-dead-btn {
+  width: 100%;
+}
+
+.wb-fourbar .fb-dead-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.wb-fourbar .fb-dead-note {
+  margin-top: 7px;
+}
+
+@media (max-width: 900px) {
+  .wb-fourbar .readout-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .wb-fourbar .readout-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

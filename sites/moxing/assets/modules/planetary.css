@@ -1,0 +1,307 @@
+/* planetary：行星轮系与转化轮系（作用域 .wb-planetary） */
+
+.wb-planetary [hidden] {
+  display: none !important;
+}
+
+/* ── 工况选择：2 × 2 排列，四个选项一眼看全 ── */
+.wb-planetary .pf-modes .segmented {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.wb-planetary .pf-modes .seg-btn {
+  width: 100%;
+  min-height: 31px;
+  padding: 0 6px;
+  white-space: normal;
+  line-height: 1.25;
+}
+
+.wb-planetary .pf-constraint {
+  margin: 10px 0 0;
+  color: rgba(244, 236, 217, 0.48);
+  font-size: 10.5px;
+  line-height: 1.7;
+}
+
+/* ── 切换到转化轮系：控制台里的主按钮 ── */
+.wb-planetary .pf-convert-btn.btn {
+  width: 100%;
+  min-height: 40px;
+  margin-top: 11px;
+  padding: 6px 12px;
+  border-radius: 11px;
+  font-size: 12.5px;
+  line-height: 1.3;
+  white-space: normal;
+  text-align: center;
+}
+
+.wb-planetary .pf-convert-btn.btn:focus-visible {
+  outline: 2px solid #ffd7b8;
+  outline-offset: 3px;
+}
+
+.wb-planetary .pf-convert-btn.is-on {
+  background: #1f5f66;
+  border-color: rgba(107, 199, 232, 0.6);
+  box-shadow: 0 8px 20px rgba(10, 50, 58, 0.35);
+  color: #eafcff;
+}
+
+.wb-planetary .pf-convert-btn.is-on:hover {
+  background: #276f78;
+  border-color: rgba(140, 220, 245, 0.8);
+}
+
+/* ── 输入滑块之间的间距 ── */
+.wb-planetary [data-n1] .range-field,
+.wb-planetary [data-nh] .range-field {
+  margin-bottom: 11px;
+}
+
+.wb-planetary [data-nh] .range-field {
+  margin-bottom: 0;
+}
+
+/* ── 读数与说明 ── */
+.wb-planetary .pf-observe .readout-note {
+  margin: 7px 1px 0;
+  color: rgba(244, 236, 217, 0.42);
+  font-size: 10.5px;
+  line-height: 1.7;
+}
+
+.wb-planetary .readout-note sub {
+  font-size: 8.5px;
+}
+
+.wb-planetary .pf-insight {
+  margin: 0;
+  padding: 11px 12px;
+  font-size: 11px;
+  line-height: 1.78;
+}
+
+/* 控制台略收紧，差动双输入时两组滑块 + 六项读数也不需要滚动 */
+.wb-planetary .control-scroll {
+  max-height: 640px;
+}
+
+.wb-planetary .control-section {
+  padding-bottom: 11px;
+}
+
+.wb-planetary .control-section + .control-section {
+  padding-top: 11px;
+}
+
+.wb-planetary .control-heading {
+  margin-bottom: 7px;
+}
+
+.wb-planetary .readout {
+  padding: 7px 9px;
+}
+
+.wb-planetary .pf-constraint {
+  margin-top: 8px;
+  line-height: 1.6;
+}
+
+.wb-planetary .pf-convert-btn.btn {
+  min-height: 38px;
+  margin-top: 9px;
+}
+
+.wb-planetary .pf-modes .seg-btn {
+  min-height: 29px;
+}
+
+.wb-planetary [data-n1] .range-field,
+.wb-planetary [data-nh] .range-field {
+  margin-bottom: 9px;
+}
+
+.wb-planetary .pf-insight sub,
+.wb-planetary .pf-insight sup {
+  font-size: 8.5px;
+}
+
+.wb-planetary .pf-insight.is-warn {
+  border-color: rgba(242, 184, 75, 0.3);
+  border-left-color: #f2b84b;
+  background: rgba(242, 184, 75, 0.075);
+}
+
+.wb-planetary .pf-insight.is-warn strong {
+  color: #ffd58a;
+}
+
+/* ── 底部：转化轮系对照表 + 观察（跨满整行，两栏并排） ── */
+.wb-planetary .pf-convert {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+  align-items: start;
+  gap: 12px 24px;
+  min-width: 0;
+  padding: 14px 18px 15px;
+  border-top: 1px solid rgba(244, 236, 217, 0.08);
+  background: rgba(244, 236, 217, 0.018);
+}
+
+.wb-planetary .pf-convert-main {
+  min-width: 0;
+}
+
+.wb-planetary .pf-observe {
+  min-width: 0;
+}
+
+.wb-planetary .pf-observe .control-heading {
+  margin-bottom: 8px;
+}
+
+.wb-planetary .pf-convert-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin-bottom: 9px;
+}
+
+.wb-planetary .pf-convert-head strong {
+  color: rgba(244, 236, 217, 0.9);
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+
+.wb-planetary .pf-convert-formula {
+  color: rgba(244, 236, 217, 0.52);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+
+.wb-planetary .pf-convert-formula sub,
+.wb-planetary .pf-convert-formula sup {
+  font-size: 8.5px;
+}
+
+.wb-planetary .pf-convert-table {
+  overflow: hidden;
+  border: 1px solid rgba(244, 236, 217, 0.085);
+  border-radius: 11px;
+  background: rgba(244, 236, 217, 0.02);
+}
+
+.wb-planetary .pf-crow {
+  display: grid;
+  grid-template-columns: minmax(96px, 1.12fr) minmax(0, 1fr) minmax(0, 1.36fr);
+  align-items: center;
+  min-height: 31px;
+}
+
+.wb-planetary .pf-crow + .pf-crow {
+  border-top: 1px solid rgba(244, 236, 217, 0.055);
+}
+
+.wb-planetary .pf-crow--head {
+  min-height: 29px;
+  background: rgba(244, 236, 217, 0.035);
+}
+
+.wb-planetary .pf-cell {
+  min-width: 0;
+  padding: 5px 12px;
+  color: rgba(244, 236, 217, 0.72);
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.wb-planetary .pf-crow--head .pf-cell {
+  color: rgba(244, 236, 217, 0.42);
+  font-size: 9.5px;
+  line-height: 1.45;
+  letter-spacing: 0.015em;
+}
+
+.wb-planetary .pf-cell--part {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: rgba(244, 236, 217, 0.84);
+}
+
+.wb-planetary .pf-cell--part i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+}
+
+.wb-planetary .pf-num {
+  color: rgba(244, 236, 217, 0.48);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.wb-planetary .pf-num.is-live {
+  color: #fff8ea;
+  font-weight: 600;
+}
+
+.wb-planetary .pf-crow--head .pf-num.is-live {
+  color: rgba(244, 236, 217, 0.78);
+  font-weight: 600;
+}
+
+.wb-planetary .pf-convert-foot {
+  margin: 8px 1px 0;
+  color: rgba(244, 236, 217, 0.4);
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.wb-planetary .pf-convert-foot sub,
+.wb-planetary .pf-convert-foot sup {
+  font-size: 8.5px;
+}
+
+/* ── 窄屏适配（390–430 px 上下布局） ── */
+@media (max-width: 720px) {
+  .wb-planetary .pf-convert {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 12px 12px 13px;
+  }
+
+  .wb-planetary .pf-crow {
+    grid-template-columns: minmax(80px, 0.95fr) minmax(0, 0.95fr) minmax(0, 1.35fr);
+  }
+
+  .wb-planetary .pf-cell {
+    padding: 5px 8px;
+    font-size: 10.5px;
+  }
+
+  .wb-planetary .pf-crow--head .pf-cell {
+    font-size: 9px;
+  }
+
+  .wb-planetary .pf-convert-formula {
+    font-size: 9.5px;
+    line-height: 1.65;
+  }
+
+  .wb-planetary .pf-convert-foot {
+    font-size: 9.5px;
+  }
+}

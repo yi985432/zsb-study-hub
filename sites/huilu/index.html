@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-density="rich">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F1ECE2">
+  <meta name="description" content="回炉：只给自己用的《机械工程基础》与政治刷题记忆工作台。本地优先，无账号，无后端。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="回炉">
+  <title>回炉 · 个人刷题记忆工作台</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-page="today">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <!-- 图标库：全部内联 -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></symbol>
+    <symbol id="i-cards" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2.5"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20M8 7.5h7M8 11h5"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/><path d="M4 12h5M13 12h7"/><circle cx="11" cy="12" r="2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 11a3.75 3.75 0 0 1-.5 7.5z"/><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3 8 7.5 9.5 4.5-1.5 7.5-4.9 7.5-9.5V6z"/><path d="m8.7 12 2.2 2.2 4.4-4.5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5 3.5 9.5 8 14"/><path d="M4 9.5h9.5a6.5 6.5 0 0 1 0 13H10"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7.5 11.5 12 16l4.5-4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 4v7h-7"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 2.5-2 4.5 3.5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M4 4l16 16M9.8 6a9.6 9.6 0 0 1 2.2-.25c6 0 9.5 6.25 9.5 6.25a16.6 16.6 0 0 1-3.1 3.9M6.2 8.1A16 16 0 0 0 2.5 12s3.5 6.25 9.5 6.25c1.2 0 2.3-.25 3.3-.65"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.5l-1.9-5.7-5.6-1.9L10.1 9z"/><path d="M18.5 3.5v3M17 5h3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="12" rx="2"/><path d="M8.5 20h7M12 16.5V20"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.2"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l2.5 2.5M13.5 9.5 16 12"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6M4.5 11.5v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12.5 3c.4 3.2-2.8 4.7-3.8 7.4-.8 2.1.4 3.5 1.9 3.7-.2-1.8.8-3 2.1-4 .2 1.6 2.8 2.7 2.8 5.3 0 2.7-2.1 4.6-4.7 4.6A5.3 5.3 0 0 1 5.5 15c0-4.2 3.8-6.2 7-12z"/></symbol>
+    <symbol id="i-install" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11.5l3 3 3-3M10 18h4"/></symbol>
+    <symbol id="i-command" viewBox="0 0 24 24"><path d="M9 6.5A2.5 2.5 0 1 0 6.5 9H9zm0 0h6m0 0A2.5 2.5 0 1 1 17.5 9H15zm0 0v6m0 0h2.5a2.5 2.5 0 1 1-2.5 2.5zm0 0H9m0 0v2.5A2.5 2.5 0 1 1 6.5 15H9z"/></symbol>
+    <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.7"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.7"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.7"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.7"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8.5 6.5H20M8.5 12H20M8.5 17.5H20"/><circle cx="4.5" cy="6.5" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="17.5" r=".8"/></symbol>
+  </svg>
+
+  <div class="ambient" aria-hidden="true"><i class="ambient-a"></i><i class="ambient-b"></i></div>
+
+  <div class="app-shell">
+    <!-- ───────────── 侧栏（桌面） ───────────── -->
+    <aside class="sidebar" aria-label="主导航">
+      <button class="brand" type="button" data-nav="today" aria-label="回炉 · 回到今日">
+        <span class="brand-mark" aria-hidden="true">回<i></i></span>
+        <span class="brand-text"><strong>回炉</strong><small>HUILU · 个人记忆工作台</small></span>
+      </button>
+
+      <div class="side-exam" id="sideExam">
+        <div class="side-exam-top"><span>距目标考试</span><span class="mini-tag" id="sideExamMode">日常 0.85</span></div>
+        <div class="side-exam-num"><strong id="sideExamDays">--</strong><span>天</span></div>
+        <div class="side-exam-meta"><span id="sideExamDate">未设置考试日</span><span id="sideExamWeek">—</span></div>
+        <div class="side-exam-bar"><i id="sideExamProgress"></i></div>
+      </div>
+
+      <nav class="side-nav" aria-label="工作台">
+        <span class="nav-caption">工作台</span>
+        <button class="nav-item is-active" type="button" data-nav="today"><svg class="icon"><use href="#i-sun"/></svg><span>今日</span><em id="navTodayBadge">20′</em></button>
+        <button class="nav-item" type="button" data-nav="practice"><svg class="icon"><use href="#i-cards"/></svg><span>刷题</span><em id="navPracticeBadge" hidden>待续</em></button>
+        <button class="nav-item" type="button" data-nav="library"><svg class="icon"><use href="#i-book"/></svg><span>题库</span><em id="navLibraryBadge">5995 题</em></button>
+        <button class="nav-item" type="button" data-nav="insights"><svg class="icon"><use href="#i-chart"/></svg><span>洞察</span></button>
+        <span class="nav-caption nav-caption-second">系统</span>
+        <button class="nav-item" type="button" data-nav="settings"><svg class="icon"><use href="#i-settings"/></svg><span>设置</span></button>
+      </nav>
+
+      <div class="side-spacer"></div>
+
+      <div class="side-note">
+        <div class="side-note-head"><span class="pulse-dot"></span><span id="sideStorage">本机存储 · IndexedDB</span></div>
+        <p>无账号 · 无后端 · 无社交<br>数据只留在这台设备</p>
+      </div>
+
+      <button class="side-profile" type="button" data-nav="settings">
+        <span class="avatar" aria-hidden="true">本</span>
+        <span class="profile-copy"><strong>本机模式</strong><small id="sideProfileSub">本地优先 · 不联网也能刷</small></span>
+        <svg class="icon"><use href="#i-chevron-right"/></svg>
+      </button>
+    </aside>
+
+    <div class="main-wrap">
+      <!-- 移动端顶栏 -->
+      <header class="mobile-top">
+        <button class="brand brand-compact" type="button" data-nav="today" aria-label="回炉 · 回到今日">
+          <span class="brand-mark" aria-hidden="true">回<i></i></span>
+          <span class="brand-text"><strong>回炉</strong></span>
+        </button>
+        <div class="mobile-top-actions">
+          <span class="status-pill ok" id="mobileNet"><span class="pulse-dot"></span><span>在线</span></span>
+          <button class="icon-btn" type="button" id="mobileDensityBtn" aria-label="切换丰富或简洁模式" title="切换丰富 / 简洁模式"><svg class="icon"><use href="#i-list"/></svg></button>
+          <button class="icon-btn" type="button" id="mobileThemeBtn" aria-label="切换深浅色"><svg class="icon"><use href="#i-moon"/></svg></button>
+        </div>
+      </header>
+
+      <!-- 桌面顶栏 -->
+      <header class="topbar">
+        <div class="crumbs"><span>回炉</span><i>/</i><strong id="crumb">今日</strong></div>
+        <div class="top-actions">
+          <span class="status-pill ok" id="netPill"><span class="pulse-dot"></span><span id="netText">在线</span></span>
+          <button class="demo-pill" type="button" id="demoPill" title="查看内置题库说明"><span class="demo-dot"></span><span id="demoPillText">内置题库</span></button>
+          <button class="icon-btn" type="button" id="densityQuickBtn" aria-label="切换丰富或简洁模式" title="切换丰富 / 简洁模式"><svg class="icon"><use href="#i-list"/></svg></button>
+          <button class="search-trigger" type="button" id="cmdTrigger" aria-label="打开快速开始"><svg class="icon"><use href="#i-search"/></svg><span>快速开始</span><kbd>Ctrl K</kbd></button>
+          <button class="icon-btn" type="button" id="themeQuickBtn" aria-label="切换深浅色" title="切换深浅色"><svg class="icon"><use href="#i-moon"/></svg></button>
+        </div>
+      </header>
+
+      <main id="main" tabindex="-1">
+        <!-- ═══════════════ 今日 ═══════════════ -->
+        <section class="page is-active" id="page-today" data-page="today" aria-labelledby="todayTitle">
+          <div class="page-head">
+            <div class="page-head-copy">
+              <p class="eyebrow rich-only"><span class="eyebrow-line"></span><span id="todayDate">12月24日 · 周四</span><span class="eyebrow-sep">/</span>TODAY'S PACK</p>
+              <p class="simple-date simple-only" id="todayDateSimple">2026年12月25日 星期五</p>
+              <h1 id="todayTitle"><span class="rich-only">把今天，<em>炼</em>一遍。</span><span class="simple-only">今日任务</span></h1>
+              <p class="lede rich-only">先清到期复习，再把余下的时间留给新知识。按你今天的预算，任务已经排好。</p>
+            </div>
+            <div class="head-stamp" aria-hidden="true"><span>FOCUS</span><strong id="dayIndex">01</strong><small>DAY · 十二月</small></div>
+          </div>
+
+          <div class="scope-host" data-scope-mount></div>
+
+          <div class="readout-row" aria-label="当前学习参数">
+            <div class="readout"><span>目标保持率</span><strong id="roRetention">0.85</strong><small id="roRetentionLabel">日常</small></div>
+            <div class="readout"><span>每日上限</span><strong><span id="roNewCap">20</span><i>/</i><span id="roReviewCap">80</span></strong><small>新学 / 复习 · 两科合计</small></div>
+            <div class="readout"><span>“一天”的边界</span><strong>04:00</strong><small>凌晨四点切换</small></div>
+            <div class="readout"><span>目标考试日</span><strong id="roExamDate">2027.03.27</strong><small id="roExamLeft">还有 93 天</small></div>
+          </div>
+
+          <div class="today-grid">
+            <!-- 今日任务包 -->
+            <section class="budget-card" aria-labelledby="budgetTitle">
+              <div class="budget-rings" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div class="budget-head">
+                <div>
+                  <p class="kicker kicker-light rich-only">TODAY'S PACK · 今日任务包</p>
+                  <h2 id="budgetTitle"><span class="rich-only">今天能挤出多少时间？</span><span class="simple-only">任务包</span></h2>
+                  <p class="budget-sub rich-only">不必等整块空闲。输入今天能挤出的时间，先清到期复习，余下的给新学。</p>
+                </div>
+                <div class="budget-display" aria-live="polite"><strong id="budgetDisplay">20</strong><span>分钟</span></div>
+              </div>
+
+              <div class="budget-controls">
+                <div class="budget-presets" id="budgetPresets" role="group" aria-label="选择今日时间预算">
+                  <button class="budget-chip" type="button" data-budget="10">10′</button>
+                  <button class="budget-chip is-active" type="button" data-budget="20">20′</button>
+                  <button class="budget-chip" type="button" data-budget="45">45′</button>
+                  <button class="budget-chip" type="button" data-budget="90">90′</button>
+                  <button class="budget-chip" type="button" data-budget="180">180′</button>
+                  <button class="budget-chip" type="button" data-budget="300">300′</button>
+                </div>
+                <label class="budget-custom"><span>自定义</span><input id="budgetInput" type="number" inputmode="numeric" min="5" max="1440" step="5" value="20" aria-label="自定义今日预算分钟数"><span>分钟</span></label>
+              </div>
+
+              <div class="budget-stack" aria-hidden="true"><span class="stack-review" id="stackReview"></span><span class="stack-new" id="stackNew"></span></div>
+
+              <div class="budget-legend">
+                <div class="legend-item"><span class="legend-dot review"></span><div><strong id="planReview">11</strong><span>张到期复习</span></div><small id="planReviewMin">约 12 分钟</small></div>
+                <div class="legend-item"><span class="legend-dot new"></span><div><strong id="planNew">4</strong><span>张新学</span></div><small id="planNewMin">约 7 分钟</small></div>
+                <div class="legend-item"><span class="legend-dot warm"></span><div><strong id="planWarm">3</strong><span>张熟卡热身</span></div><small>开场 2 分钟</small></div>
+              </div>
+
+              <p class="plan-note" id="planNote">正在按 FSRS 排期计算今天的任务包…</p>
+
+              <div class="budget-actions">
+                <button class="btn btn-paper btn-lg" type="button" id="startDailyBtn"><span>开始今日任务</span><svg class="icon"><use href="#i-arrow-right"/></svg></button>
+                <button class="btn btn-ghost-dark" type="button" id="startReviewOnlyBtn">只清到期复习</button>
+                <label class="mini-check"><input type="checkbox" id="warmupCheck" checked><span>3 张熟卡热身</span></label>
+              </div>
+            </section>
+
+            <!-- 右侧状态卡 -->
+            <aside class="today-side">
+              <section class="side-card pulse-card">
+                <div class="card-icon-row"><span class="round-icon steel"><svg class="icon"><use href="#i-database"/></svg></span><span class="mini-state" id="pulseEngine">本机存储</span></div>
+                <div class="pulse-grid">
+                  <div><strong id="todayDoneNum">0</strong><span>今日已作答</span></div>
+                  <div><strong id="todayDueNum">11</strong><span>到期复习</span></div>
+                  <div><strong id="todayNewNum">4</strong><span>待新学</span></div>
+                </div>
+                <p class="micro" id="pulseMicro">FSRS-6 实时计算中。</p>
+              </section>
+            </aside>
+          </div>
+
+          <div class="today-lower">
+            <section class="resume-card" id="resumeCard" aria-live="polite"></section>
+            <section class="path-card" aria-labelledby="pathTitle">
+              <div class="path-head"><p class="kicker">LEARNING PATH · 新学三轮</p><h2 id="pathTitle">同一道题，分三次吃透</h2></div>
+              <ol class="path-steps">
+                <li><span class="path-num">01</span><div><strong>识别</strong><small>选择 · 判断</small><p>先把脸混熟。</p></div></li>
+                <li><span class="path-num">02</span><div><strong>回忆</strong><small>挖空 · 简答</small><p>合上书也能写。</p></div></li>
+                <li><span class="path-num">03</span><div><strong>应用</strong><small>公式 · 变式</small><p>换个壳还会用。</p></div></li>
+              </ol>
+            </section>
+          </div>
+
+          <div class="section-head">
+            <div><p class="kicker">TWO TRACKS · 双科并进</p><h2>一冷一热，交错着刷</h2></div>
+            <button class="text-link" type="button" data-nav="library">查看题库 <svg class="icon"><use href="#i-arrow-right"/></svg></button>
+          </div>
+          <div class="subject-grid">
+            <article class="subject-card subject-mech">
+              <header><span class="subject-code">MECH · 01</span><span class="subject-status" id="mechStatus">内置题库</span></header>
+              <div class="subject-main">
+                <div><h3>机械工程基础</h3><p>公式、单位、适用条件，还有那些一看图就晕的受力分析。</p></div>
+                <svg class="mini-radar-svg" id="mechMiniRadar" viewBox="0 0 220 200" role="img" aria-label="机械章节掌握度迷你雷达图"></svg>
+              </div>
+              <div class="tag-row"><span class="tag tag-steel">公式条件卡</span><span class="tag tag-steel">单位校验</span><span class="tag tag-steel">章节雷达</span></div>
+              <footer>
+                <div class="subject-stat"><strong id="mechChapterCount">6</strong><span>章节</span></div>
+                <div class="subject-stat"><strong id="mechCardCount">24</strong><span>卡片</span></div>
+                <button class="round-arrow" type="button" data-preview-subject="mech" aria-label="预览机械题"><svg class="icon"><use href="#i-arrow-up-right"/></svg></button>
+              </footer>
+            </article>
+            <article class="subject-card subject-pol">
+              <header><span class="subject-code">POLITICS · 02</span><span class="subject-status" id="polStatus">内置题库</span></header>
+              <div class="subject-main">
+                <div><h3>政治</h3><p>帽子题别戴错，多选题别少选。漏选、错选分开记账，时政卡会自己提醒过期。</p></div>
+                <div class="politics-visual" aria-hidden="true"><span class="hat">根本</span><i></i><span class="hat light">基本</span><i></i><span class="hat ghost">时政</span></div>
+              </div>
+              <div class="tag-row"><span class="tag tag-pol">帽子题对比</span><span class="tag tag-pol">漏选 / 错选</span><span class="tag tag-pol">时政时效</span></div>
+              <footer>
+                <div class="subject-stat"><strong id="polCategoryCount">6</strong><span>模块</span></div>
+                <div class="subject-stat"><strong id="polCardCount">24</strong><span>卡片</span></div>
+                <button class="round-arrow" type="button" data-preview-subject="pol" aria-label="预览政治题"><svg class="icon"><use href="#i-arrow-up-right"/></svg></button>
+              </footer>
+            </article>
+          </div>
+        </section>
+
+        <!-- ═══════════════ 刷题 ═══════════════ -->
+        <section class="page" id="page-practice" data-page="practice" aria-label="刷题">
+          <div id="practiceStage" class="practice-stage"></div>
+        </section>
+
+        <!-- ═══════════════ 题库 ═══════════════ -->
+        <section class="page" id="page-library" data-page="library" aria-labelledby="libraryTitle">
+          <div class="page-head compact">
+            <div class="page-head-copy">
+              <p class="eyebrow rich-only"><span class="eyebrow-line"></span>LIBRARY<span class="eyebrow-sep">/</span>题库</p>
+              <h1 id="libraryTitle"><span class="rich-only">题库，<em>自己说了算</em>。</span><span class="simple-only">题库</span></h1>
+              <p class="lede rich-only">按「章节 → 小节」组织，点任意题目进入只读浏览；刷题进度与排期全部保存在本机。</p>
+            </div>
+          </div>
+
+          <div class="scope-host" data-scope-mount></div>
+
+          <section class="bank-browse-view card" id="libBrowseView" hidden aria-label="浏览题库模式">
+            <div class="browse-top">
+              <button class="btn btn-sm btn-text" type="button" data-action="browse-exit">← 返回题库列表</button>
+              <span class="browse-mode-tag">浏览题库模式 · 不记分、不改进度</span>
+              <span class="browse-count" id="browseCount">1 / 1</span>
+              <span class="browse-selected" id="browseSelected" hidden></span>
+            </div>
+            <div class="browse-progress" id="browseProgress" aria-hidden="true"><i></i></div>
+            <div class="browse-stage" id="browseStage"></div>
+            <div class="browse-nav">
+              <button class="btn btn-outline" type="button" data-action="browse-prev">上一题</button>
+              <button class="btn btn-outline" type="button" data-action="browse-toggle-answer" id="browseToggleAnswer">隐藏答案</button>
+              <button class="btn btn-primary" type="button" data-action="browse-next">下一题</button>
+            </div>
+          </section>
+
+          <section class="bank-portal" aria-labelledby="portalTitle">
+            <div class="section-head portal-head">
+              <div><p class="kicker rich-only">BANK ENTRY · 按章节进入</p><h2 id="portalTitle">题库入口</h2></div>
+              <span class="portal-meta" id="libPortalMeta">共 5995 题 · 10 章 / 模块</span>
+            </div>
+            <div class="chapter-entries" id="bankEntries"></div>
+          </section>
+
+          <section class="bank-browser card" id="libBrowser" aria-labelledby="demoDeckTitle">
+            <div class="section-head browser-head">
+              <div><p class="kicker rich-only">BANK BROWSER · 题库浏览</p><h2 id="demoDeckTitle">内置题库 · 5995 张</h2></div>
+              <div class="head-actions">
+                <button class="btn btn-sm btn-text" type="button" id="demoPracticeBtn"><svg class="icon"><use href="#i-play"/></svg>进入题库刷题</button>
+                <button class="btn btn-sm btn-text danger-text" type="button" id="clearDemoBtn"><svg class="icon"><use href="#i-info"/></svg>关闭题库开关</button>
+              </div>
+            </div>
+            <div class="lib-toolbar" role="search" aria-label="筛选题库">
+              <label class="lib-search"><svg class="icon"><use href="#i-search"/></svg><input id="libSearch" type="search" placeholder="搜题目 / 知识点 / 考点编号 / 标签" aria-label="搜索题库" autocomplete="off" spellcheck="false"></label>
+              <select id="libTypeFilter" class="lib-select" aria-label="按题型筛选">
+                <option value="all">全部题型</option>
+                <option value="multi">多选</option>
+                <option value="choice">选择（单选）</option>
+                <option value="judge">判断</option>
+                <option value="fill">挖空</option>
+                <option value="short">简答默写</option>
+                <option value="image">图片遮挡</option>
+                <option value="formula">公式与计算</option>
+              </select>
+              <select id="libCourseFilter" class="lib-select" aria-label="按课程筛选" hidden></select>
+              <span class="lib-result" id="libResultCount">共 5995 题</span>
+            </div>
+            <div class="lib-select-bar" id="libSelectBar">
+              <button class="btn btn-sm btn-outline" type="button" id="libSelectModeBtn" aria-pressed="false"><svg class="icon"><use href="#i-check"/></svg><span id="libSelectModeLabel">选题导出</span></button>
+              <span class="lib-select-hint" id="libSelectHint">进入选题模式后可勾选题目并导出 JSON / JS；已选会自动保存</span>
+              <div class="lib-select-actions" id="libSelectActions" hidden>
+                <span class="lib-selected-count" id="libSelectedCount">已选 0 题</span>
+                <button class="btn btn-sm btn-outline" type="button" id="libSelectFilteredBtn">全选当前筛选</button>
+                <button class="btn btn-sm btn-text" type="button" id="libClearSelectedBtn">清空已选</button>
+                <button class="btn btn-sm btn-outline" type="button" id="libExportSelectedBtn"><svg class="icon"><use href="#i-download"/></svg>导出 JSON</button>
+                <button class="btn btn-sm btn-primary" type="button" id="libExportSelectedJsBtn"><svg class="icon"><use href="#i-download"/></svg>导出 JS</button>
+              </div>
+            </div>
+            <div class="demo-list" id="demoList"></div>
+            <div class="lib-pager" id="libPager" hidden></div>
+            <div class="empty-inline" id="demoEmpty" hidden>
+              <span class="type-glyph g-fill">空</span>
+              <div><strong>题库开关已关闭</strong><p>可在设置「题库与本地数据」重新开启题库。</p></div>
+              <button class="btn btn-sm btn-outline" type="button" id="restoreDemoInline">恢复题库</button>
+            </div>
+          </section>
+
+          <div class="stat-strip">
+            <div class="stat-cell"><span>当前范围题数</span><strong id="libDemoCount">5995</strong><small id="libCurScopeHint">机械第一至十章</small></div>
+            <div class="stat-cell"><span>机械题目</span><strong id="libMechCount">5995</strong><small>教材第一至十章</small></div>
+            <div class="stat-cell"><span>章节 / 小节</span><strong id="libChapterStat">8 / 52</strong><small>当前范围</small></div>
+            <div class="stat-cell"><span>题型种类</span><strong id="libTypeKinds">5</strong><small>当前范围包含</small></div>
+          </div>
+
+          <div class="section-head" id="typesHead">
+            <div><p class="kicker">SIX CARD TYPES · 六类卡片</p><h2>六种练法，各管一件事</h2></div>
+          </div>
+          <div class="type-grid">
+            <article class="type-card"><div class="type-top"><span class="type-glyph g-fill">挖</span><span class="type-count" data-type-count="fill">10 张</span></div><h3>挖空</h3><p>一句话挖掉关键词，逼自己把词补出来。</p><small>定义 · 公式符号 · 帽子词</small></article>
+            <article class="type-card"><div class="type-top"><span class="type-glyph g-choice">选</span><span class="type-count" data-type-count="choice">12 张</span></div><h3>选择</h3><p>选项每次乱序；多选分开记录漏选与错选。</p><small>识别 · 辨析 · 防记位置</small></article>
+            <article class="type-card"><div class="type-top"><span class="type-glyph g-judge">判</span><span class="type-count" data-type-count="judge">12 张</span></div><h3>判断</h3><p>先辨认对错，再把概念边界说清楚。</p><small>概念 · 常见误区</small></article>
+            <article class="type-card"><div class="type-top"><span class="type-glyph g-short">答</span><span class="type-count" data-type-count="short">5 张</span></div><h3>简答默写</h3><p>先合书默写，再翻面对照；AI 仅作踩点参考。</p><small>自评优先 · 不让 AI 替你打分</small></article>
+            <article class="type-card"><div class="type-top"><span class="type-glyph g-image">图</span><span class="type-count" data-type-count="image">6 张</span></div><h3>图片遮挡</h3><p>机构图、剖视图、受力图，遮住关键标注再认。</p><small>读图 · 受力 · 对比卡</small></article>
+            <article class="type-card"><div class="type-top"><span class="type-glyph g-formula">式</span><span class="type-count" data-type-count="formula">3 张</span></div><h3>公式与计算</h3><p>公式、单位、适用条件一步不落，数值可随机化。</p><small>条件 · 单位 · 步骤</small></article>
+          </div>
+        </section>
+
+        <!-- ═══════════════ 洞察 ═══════════════ -->
+        <section class="page" id="page-insights" data-page="insights" aria-labelledby="insightsTitle">
+          <div class="page-head compact">
+            <div class="page-head-copy">
+              <p class="eyebrow rich-only"><span class="eyebrow-line"></span>INSIGHTS<span class="eyebrow-sep">/</span>学情洞察</p>
+              <h1 id="insightsTitle"><span class="rich-only">看见漏洞，<em>比多刷十张有用</em>。</span><span class="simple-only">学情报告</span></h1>
+              <p class="lede rich-only">自看版周报，不排名、不提醒别人、不设计上瘾。只看掌握度变化、最大漏洞和下周该做什么。</p>
+            </div>
+            <div class="head-actions">
+              <span class="badge badge-warn rich-only" id="insightDemoBadge">内置题库 · 实时计算</span>
+            </div>
+          </div>
+
+          <div class="scope-host" data-scope-mount></div>
+
+          <div id="insightBody"></div>
+
+          <div class="card empty-report" id="insightEmpty" hidden>
+            <div class="empty-report-art" aria-hidden="true"><svg class="icon"><use href="#i-chart"/></svg></div>
+            <h2>还没有足够的学习记录</h2>
+            <p class="rich-only">周报、章节雷达和考前最小包会按内置题库与作答记录自动生成。当前内置题库已关闭。</p>
+            <button class="btn btn-outline" type="button" data-nav="settings" data-anchor="settings-data">去启用内置题库</button>
+          </div>
+        </section>
+
+        <!-- ═══════════════ 设置 ═══════════════ -->
+        <section class="page" id="page-settings" data-page="settings" aria-labelledby="settingsTitle">
+          <div class="page-head compact">
+            <div class="page-head-copy">
+              <p class="eyebrow rich-only"><span class="eyebrow-line"></span>SETTINGS<span class="eyebrow-sep">/</span>设置</p>
+              <h1 id="settingsTitle"><span class="rich-only">一切按你的节奏来。</span><span class="simple-only">设置</span></h1>
+              <p class="lede rich-only">所有开关和密钥只写入本机；没有默认云端，也没有替你做的决定。</p>
+            </div>
+            <div class="save-indicator" id="saveIndicator"><span class="pulse-dot"></span><span>所有更改自动保存到本机</span></div>
+          </div>
+
+          <div class="settings-layout">
+            <aside class="settings-index" aria-label="设置分区">
+              <button class="is-active" type="button" data-scroll="settings-plan"><span>01</span>学习节奏</button>
+              <button type="button" data-scroll="settings-practice"><span>02</span>刷题偏好</button>
+              <button type="button" data-scroll="settings-ai"><span>03</span>AI 助手 <i id="aiIndexBadge">关</i></button>
+              <button type="button" data-scroll="settings-data"><span>04</span>题库与数据</button>
+              <button type="button" data-scroll="settings-appearance"><span>05</span>外观与安装</button>
+              <div class="index-foot"><svg class="icon"><use href="#i-shield"/></svg><p>数据只存在本机。<br>AI 只有你手动配置并开启才工作。</p></div>
+            </aside>
+
+            <div class="settings-content">
+              <!-- 01 学习节奏 -->
+              <section class="settings-section card" id="settings-plan">
+                <div class="section-title"><div><p class="kicker">01 / RHYTHM</p><h2>学习节奏</h2></div><span class="section-note">FSRS-6 已接入 · 考前 30 天自动冲刺</span></div>
+                <div class="field-grid">
+                  <label class="field"><span>目标考试日</span><input type="date" id="setExamDate"></label>
+                  <label class="field"><span>今天默认预算</span><div class="input-unit"><input type="number" id="setBudget" min="5" max="1440" step="5"><em>分钟</em></div></label>
+                  <label class="field"><span>每日新学上限（两科合计）</span><div class="input-unit"><input type="number" id="setNewCap" min="0" max="1000"><em>张</em></div></label>
+                  <label class="field"><span>每日复习上限（两科合计）</span><div class="input-unit"><input type="number" id="setReviewCap" min="0" max="3000"><em>张</em></div></label>
+                </div>
+                <div class="field-block">
+                  <div class="field-head"><div><strong>一轮冲刺：按天过完题库</strong><p id="roundPresetHint">按目标天数倒推每日新学、复习上限与时间预算。</p></div></div>
+                  <div class="round-preset-row">
+                    <label class="round-days-field"><span>目标天数</span><div class="input-unit"><input type="number" id="setRoundDays" min="3" max="180" step="1" value="30"><em>天</em></div></label>
+                    <button class="btn btn-outline btn-sm" type="button" id="applyRoundPresetBtn">按此天数重排每日额度</button>
+                  </div>
+                </div>
+                <div class="field-block">
+                  <div class="field-head"><div><strong>目标保持率</strong><p>越高越稳，但到期复习也越多。日常 0.85，考前切到 0.95 冲刺。</p></div></div>
+                  <div class="retention-options" role="radiogroup" aria-label="目标保持率">
+                    <button class="retention-option is-active" type="button" role="radio" aria-checked="true" data-retention="0.85"><span class="radio-dot"></span><div><strong>0.85</strong><span>日常节奏</span></div><small>复习量适中，给新学留余量</small></button>
+                    <button class="retention-option" type="button" role="radio" aria-checked="false" data-retention="0.95"><span class="radio-dot"></span><div><strong>0.95</strong><span>考前冲刺</span></div><small>到期更密，优先守住记忆</small></button>
+                  </div>
+                </div>
+                <div class="setting-rows">
+                  <div class="setting-row"><div><strong>考前冲刺排期</strong><span>打开后保持率按 0.95 冲刺排期；不打开时，考试日前 30 天内（含考试当天）也会自动进入冲刺。到期积压时先清旧账、新学自动减半或暂停的均衡始终生效</span></div><button class="switch" type="button" role="switch" aria-label="考前冲刺排期" aria-checked="false" data-toggle="sprintMode"><i></i></button></div>
+                  <div class="setting-row readonly"><div><strong>“一天”的分界线</strong><span>凌晨 4 点前仍算前一天，夜猫子不用假装早睡</span></div><span class="locked-value">04:00</span></div>
+                </div>
+              </section>
+
+              <!-- 02 刷题偏好 -->
+              <section class="settings-section card" id="settings-practice">
+                <div class="section-title"><div><p class="kicker">02 / PRACTICE</p><h2>刷题偏好</h2></div></div>
+                <div class="setting-rows">
+                  <div class="setting-row"><div><strong>开场先用 3 张最熟的卡片热身</strong><span>先把手感找回来，再进入正式任务</span></div><button class="switch is-on" type="button" role="switch" aria-label="开场热身" aria-checked="true" data-toggle="warmup"><i></i></button></div>
+                  <div class="setting-row"><div><strong>机械与政治交错混刷</strong><span>仅在混合范围生效：不同科目的卡片交错出题，避免连续刷同一科带来的“假熟练”。开启「新学按科目分组」后只交错复习卡，新学仍按科目成块；单科范围无影响</span></div><button class="switch is-on" type="button" role="switch" aria-label="交错混刷" aria-checked="true" data-toggle="interleave"><i></i></button></div>
+                  <div class="setting-row"><div><strong>新学按科目分组推进</strong><span>混合范围下生效：每日新学名额先在两科间公平分配，开启后新学卡按科目分块出现（机械一块、政治一块）；关闭后新学卡跟随上一项「交错混刷」决定是否交错。各学科新学阶段始终独立解锁，本项只影响出题顺序，不改变 FSRS 排期</span></div><button class="switch is-on" type="button" role="switch" aria-label="新学按科目分组推进" aria-checked="true" data-toggle="reviewOnlyMix"><i></i></button></div>
+                  <div class="setting-row"><div><strong>机械 · 刷低频题（考频标「低」）</strong><span>只作用于机械题：关闭即机械「排除低频」，机械今日任务 / 顺序 / 乱序 / 多选专项 / 断点续刷只刷高 + 中频题；政治不受影响，题库浏览仍保留全部题目</span></div><button class="switch is-on" type="button" role="switch" aria-label="机械刷低频题" aria-checked="true" data-toggle="lowFreqOn"><i></i></button></div>
+                  <div class="setting-row"><div><strong>政治 · 刷低频题（考频标「低」）</strong><span>只作用于政治题：关闭即政治「排除低频」，政治今日任务 / 顺序 / 乱序 / 多选专项 / 断点续刷只刷高 + 中频题；机械不受影响，题库浏览仍保留全部题目</span></div><button class="switch is-on" type="button" role="switch" aria-label="政治刷低频题" aria-checked="true" data-toggle="lowFreqPol"><i></i></button></div>
+                  <div class="setting-row"><div><strong>选择题选项乱序</strong><span>默认关闭：选项按原题顺序显示。开启后每次打乱单选 / 多选选项的排列（防止记住“答案在 B”），同一道卡在断点续刷与浏览中保持同一套乱序</span></div><button class="switch" type="button" role="switch" aria-label="选择题选项乱序" aria-checked="false" data-toggle="optionShuffle"><i></i></button></div>
+                  <div class="setting-row"><div><strong>简答题参与刷题</strong><span>关闭后，今日任务 / 顺序 / 乱序 / 断点续刷都不再出现简答题；题库里仍可浏览</span></div><button class="switch is-on" type="button" role="switch" aria-label="简答题型" aria-checked="true" data-toggle="typeShort"><i></i></button></div>
+                  <div class="setting-row"><div><strong>简答题默写输入框</strong><span>关闭后简答卡不再强制打字：先在纸上或心里作答，再翻面对照得分点；AI 踩点判分随之停用</span></div><button class="switch is-on" type="button" role="switch" aria-label="简答默写" aria-checked="true" data-toggle="shortDictation"><i></i></button></div>
+                  <div class="setting-row"><div><strong>简答开启 AI 踩点参考</strong><span>需同时开启 AI 总开关、配置好 API，且「简答默写输入框」处于开启状态才生效；只作评分参考，不替代你的自评</span></div><button class="switch" type="button" role="switch" aria-label="AI 简答踩点参考" aria-checked="false" data-toggle="aiJudgeShort"><i></i></button></div>
+                  <div class="setting-row"><div><strong>答错后可让 AI 苏格拉底式追问</strong><span>一次只问一个问题，不直接喂答案</span></div><button class="switch" type="button" role="switch" aria-label="AI 苏格拉底追问" aria-checked="false" data-toggle="aiSocratic"><i></i></button></div>
+                </div>
+              </section>
+
+              <!-- 03 AI 助手 -->
+              <section class="settings-section card" id="settings-ai">
+                <div class="section-title"><div><p class="kicker">03 / AI · OPTIONAL</p><h2>AI 助手 <span class="title-en">可选，不是发动机</span></h2></div><span class="pill" id="aiStatusPill">总开关关闭 · 本地兜底</span></div>
+
+                <div class="ai-master">
+                  <span class="round-icon ink"><svg class="icon"><use href="#i-spark"/></svg></span>
+                  <div class="ai-master-copy"><strong>启用 AI 辅助</strong><p>只负责四件事：简答踩点判分、答错追问、错题变式、卡片质检。其余一律本地完成。</p></div>
+                  <button class="switch" type="button" role="switch" aria-label="启用 AI 辅助" aria-checked="false" data-toggle="aiEnabled"><i></i></button>
+                </div>
+
+                <div class="ai-five">
+                  <span><i>1</i>简答踩点判分</span><span><i>2</i>苏格拉底追问</span><span><i>3</i>错题变式改写</span><span><i>4</i>卡片质检</span>
+                </div>
+
+                <div class="ai-subhead"><h3>OpenAI 兼容 API 配置档</h3><span class="micro">可切换 · Key 只存本机，不上传别处</span></div>
+                <div class="ai-profiles" id="aiProfiles"></div>
+                <div class="ai-profile-actions"><button class="btn btn-outline btn-sm" type="button" id="addProfileBtn"><svg class="icon"><use href="#i-plus"/></svg>新增配置档</button><button class="btn btn-outline btn-sm" type="button" id="openQcToolBtn"><svg class="icon"><use href="#i-spark"/></svg>卡片质检</button><span class="micro">真实调用；失败自动退化本地兜底。</span></div>
+
+                <div class="ai-limits">
+                  <label class="field"><span>单日调用上限</span><div class="input-unit"><input type="number" id="setAiLimit" min="0" max="500"><em>次 / 天</em></div></label>
+                  <div class="inline-toggle"><div><strong>缓存相同请求结果</strong><span>省调用，也省等待</span></div><button class="switch is-on" type="button" role="switch" aria-label="缓存 AI 结果" aria-checked="true" data-toggle="aiCache"><i></i></button></div>
+                </div>
+
+                <div class="fallback-note"><svg class="icon"><use href="#i-shield"/></svg><p><strong>失败就退场，不耽误刷题。</strong> 未配置、超额或请求失败时，简答判分自动退化为本地关键词匹配；自评永远由你说了算。</p></div>
+
+                <div class="prompt-block">
+                  <div class="prompt-head"><div><h3>提示词模板</h3><p>四个用途各一份，可直接修改；内容自动保存到本机。</p></div></div>
+                  <div class="prompt-list" id="promptList"></div>
+                </div>
+              </section>
+
+              <!-- 05 题库与数据 -->
+              <section class="settings-section card" id="settings-data">
+                <div class="section-title"><div><p class="kicker">04 / BANK &amp; DATA</p><h2>题库与本地数据</h2></div></div>
+                <div class="setting-rows">
+                  <div class="setting-row"><div><strong>启用题库（两科共 5995 题）</strong><span>关闭后今日任务与题库列表暂时显示为空；两科题库与学习记录都不删除，当前未完成的刷题保留为暂停断点</span></div><button class="switch is-on" type="button" role="switch" aria-label="启用题库" aria-checked="true" data-toggle="demoMode"><i></i></button></div>
+                </div>
+                <div class="danger-zone">
+                  <div><strong>清空全部本地数据</strong><p>删除设置、内置题库开关、刷题断点、revlog 与配置档；数据只在本机、没有云端备份，删除后不可恢复。确认时还需输入「清空」二字。</p></div>
+                  <div class="danger-actions"><button class="btn btn-outline btn-sm" type="button" id="resetSettingsBtn">恢复默认设置</button><button class="btn btn-danger btn-sm" type="button" id="clearAllBtn"><svg class="icon"><use href="#i-trash"/></svg>清空全部数据</button></div>
+                </div>
+              </section>
+
+              <!-- 06 外观与安装 -->
+              <section class="settings-section card" id="settings-appearance">
+                <div class="section-title"><div><p class="kicker">05 / LOOK &amp; INSTALL</p><h2>外观与安装</h2></div></div>
+                <div class="field-block density-block">
+                  <div class="field-head"><div><strong>界面模式</strong><p>丰富模式保留完整仪表盘、图表和说明；简洁模式只留任务包、断点续刷与必要设置等核心入口。随时可切，数据不受影响。</p></div></div>
+                  <div class="retention-options" role="radiogroup" aria-label="界面模式">
+                    <button class="retention-option is-active" type="button" role="radio" aria-checked="true" data-density-choice="rich"><span class="radio-dot"></span><div><strong>丰富</strong><span>完整工作台</span></div><small>仪表盘、周报图表、题型图鉴全部展示</small></button>
+                    <button class="retention-option" type="button" role="radio" aria-checked="false" data-density-choice="simple"><span class="radio-dot"></span><div><strong>简洁</strong><span>只留核心</span></div><small>只显示今日任务、断点续刷和必要设置</small></button>
+                  </div>
+                </div>
+                <div class="theme-options" role="radiogroup" aria-label="外观主题">
+                  <button class="theme-option is-active" type="button" role="radio" aria-checked="true" data-theme-choice="light"><span class="theme-preview tp-light"><i></i><i></i><i></i></span><div><strong>浅色</strong><small>纸张与铅字</small></div><span class="radio-dot"></span></button>
+                  <button class="theme-option" type="button" role="radio" aria-checked="false" data-theme-choice="dark"><span class="theme-preview tp-dark"><i></i><i></i><i></i></span><div><strong>深色</strong><small>夜里的台灯</small></div><span class="radio-dot"></span></button>
+                  <button class="theme-option" type="button" role="radio" aria-checked="false" data-theme-choice="system"><span class="theme-preview tp-system"><i></i><i></i><i></i></span><div><strong>跟随系统</strong><small>交给设备决定</small></div><span class="radio-dot"></span></button>
+                </div>
+                <div class="install-row">
+                  <div class="install-copy"><span class="round-icon steel"><svg class="icon"><use href="#i-install"/></svg></span><div><strong id="installTitle">安装到主屏</strong><p id="installCopy">添加到主屏后可从桌面独立窗口打开；数据保存在本机浏览器。</p></div></div>
+                  <button class="btn btn-outline btn-sm" type="button" id="installBtn">安装到主屏</button>
+                </div>
+                <div class="about-line"><span>回炉 <strong>v1.0.0</strong></span><span>本地优先 · 无账号 · 无后端 · 无社交</span><button class="text-link" type="button" id="aboutBtn">关于与边界</button></div>
+              </section>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- 移动端底部导航 -->
+      <nav class="tabbar" aria-label="底部导航">
+        <button class="tab is-active" type="button" data-nav="today"><svg class="icon"><use href="#i-sun"/></svg><span>今日</span></button>
+        <button class="tab" type="button" data-nav="practice"><svg class="icon"><use href="#i-cards"/></svg><span>刷题</span><i class="tab-dot" id="tabPracticeDot" hidden></i></button>
+        <button class="tab" type="button" data-nav="library"><svg class="icon"><use href="#i-book"/></svg><span>题库</span></button>
+        <button class="tab" type="button" data-nav="insights"><svg class="icon"><use href="#i-chart"/></svg><span>洞察</span></button>
+        <button class="tab" type="button" data-nav="settings"><svg class="icon"><use href="#i-settings"/></svg><span>设置</span></button>
+      </nav>
+    </div>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div id="toastHost" class="toast-host" role="status" aria-live="polite"></div>
+
+  <script src="./store.js"></script>
+  <script src="./engine.js"></script>
+  <script src="./bank.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
