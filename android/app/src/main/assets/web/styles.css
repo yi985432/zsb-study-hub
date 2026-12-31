@@ -1734,3 +1734,57 @@ html[data-density="simple"] .dictation-off { padding: 12px 14px; }
 }
 .chapter-practice, .chapter-practice-copy, .chapter-practice-row { min-width: 0; }
 .chapter-practice-row .lib-select { max-width: 100%; }
+
+/* ───────────── OLED 防烧屏微移（每 60 秒平移到 --burn-x / --burn-y，只偏移内容不移动固定背景） ───────────── */
+.page,
+.sidebar > *,
+.tabbar > *,
+.mobile-top > * {
+  translate: var(--burn-x, 0px) var(--burn-y, 0px);
+}
+.page { transition: translate 1.2s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .page { transition: none; }
+}
+
+/* ───────────── 分科题库切换（设置 → 题库与本地数据） ───────────── */
+.bank-switch { margin: 4px 0 16px; padding: 13px 14px 12px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface-2); display: grid; gap: 10px; }
+.bank-switch-head strong { display: block; font-family: var(--font-display); font-size: 14px; font-weight: 800; margin-bottom: 3px; }
+.bank-switch-head span { display: block; font-size: 11.5px; line-height: 1.65; color: var(--muted); }
+.bank-switch-rows { display: grid; gap: 9px; }
+.bank-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 11px 12px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); }
+.bank-switch-info { min-width: 0; flex: 1 1 260px; }
+.bank-switch-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bank-switch-title strong { font-size: 13px; font-weight: 800; }
+.bank-src-pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.bank-src-pill.is-builtin { background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line); }
+.bank-src-pill.is-custom { background: var(--plum-soft); color: var(--plum-ink); border: 1px solid transparent; }
+.bank-switch-detail { margin: 5px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-2); overflow-wrap: anywhere; }
+.bank-switch-custom { margin: 2px 0 0; font-size: 10.5px; line-height: 1.55; color: var(--muted); overflow-wrap: anywhere; }
+.bank-switch-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.bank-switch-actions .btn { white-space: nowrap; }
+.bank-switch-note { margin: 0; font-size: 10.5px; line-height: 1.65; color: var(--muted); overflow-wrap: anywhere; }
+.bank-switch-note code { font-family: var(--font-mono); font-size: 10px; }
+.bank-import-summary { display: grid; gap: 7px; margin: 12px 0 10px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.bank-import-summary > div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.bank-import-summary span { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+.bank-import-summary strong { font-size: 11.5px; text-align: right; overflow-wrap: anywhere; }
+.bank-import-warn { margin: 0; font-size: 11px; line-height: 1.65; color: var(--muted); }
+.bank-error-list { margin: 8px 0 0; padding: 10px 11px; max-height: 220px; overflow: auto; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); font-family: var(--font-mono); font-size: 10.5px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-2); }
+@media (max-width: 760px) {
+  .bank-switch { padding: 11px 11px 10px; }
+  .bank-switch-row { align-items: stretch; }
+  .bank-switch-info { flex: 1 1 100%; }
+  .bank-switch-actions { width: 100%; }
+  .bank-switch-actions .btn { flex: 1 1 auto; }
+}
+
+/* 分科题库切换：题库下拉选择行 */
+.bank-select-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 9px; }
+.bank-select-label { font-size: 11px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+.bank-select { flex: 1 1 220px; min-width: 0; max-width: 100%; height: 34px; font-size: 11.5px; }
+.bank-import-count { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+@media (max-width: 760px) {
+  .bank-select-row .bank-select { flex: 1 1 100%; }
+  .bank-select-row .bank-import-count { margin-left: auto; }
+}

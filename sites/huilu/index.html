@@ -483,6 +483,14 @@
               <!-- 05 题库与数据 -->
               <section class="settings-section card" id="settings-data">
                 <div class="section-title"><div><p class="kicker">04 / BANK &amp; DATA</p><h2>题库与本地数据</h2></div></div>
+                <div class="bank-switch" id="bankSwitchPanel">
+                  <div class="bank-switch-head">
+                    <div><strong>分科题库切换</strong><span>机械与政治各自独立：可分别导入多份 JSON 题库，再用下方「选择题库」切换；<b>内置题库始终保留为默认题库</b>。导入或选择题库后页面会刷新，学习记录、排期与另一科题库保留；新题库里与旧题 id 相同的卡片沿用原进度。</span></div>
+                  </div>
+                  <div class="bank-switch-rows" id="bankSwitchRows"></div>
+                  <p class="bank-switch-note">支持《题库格式说明》的 JSON（顶层 <code>{ "schema": "huilu.bank.v1", "cards": [...] }</code> 或卡片数组）；一份文件只放一科，机械与政治请分别导入。导入的题库只存在本机，可单独删除，或通过「清空全部数据」一并清除。</p>
+                  <input type="file" id="bankImportFile" accept=".json,application/json" hidden>
+                </div>
                 <div class="setting-rows">
                   <div class="setting-row"><div><strong>启用题库（两科共 5995 题）</strong><span>关闭后今日任务与题库列表暂时显示为空；两科题库与学习记录都不删除，当前未完成的刷题保留为暂停断点</span></div><button class="switch is-on" type="button" role="switch" aria-label="启用题库" aria-checked="true" data-toggle="demoMode"><i></i></button></div>
                 </div>
@@ -506,6 +514,9 @@
                   <button class="theme-option is-active" type="button" role="radio" aria-checked="true" data-theme-choice="light"><span class="theme-preview tp-light"><i></i><i></i><i></i></span><div><strong>浅色</strong><small>纸张与铅字</small></div><span class="radio-dot"></span></button>
                   <button class="theme-option" type="button" role="radio" aria-checked="false" data-theme-choice="dark"><span class="theme-preview tp-dark"><i></i><i></i><i></i></span><div><strong>深色</strong><small>夜里的台灯</small></div><span class="radio-dot"></span></button>
                   <button class="theme-option" type="button" role="radio" aria-checked="false" data-theme-choice="system"><span class="theme-preview tp-system"><i></i><i></i><i></i></span><div><strong>跟随系统</strong><small>交给设备决定</small></div><span class="radio-dot"></span></button>
+                </div>
+                <div class="setting-rows">
+                  <div class="setting-row"><div><strong>OLED 防烧屏微移</strong><span>默认开启：每 60 秒把页面内容整体平移 1–4 像素（内容区、侧栏、移动端顶栏与底栏，只向左上偏移不撑出滚动条），减少 OLED 屏幕静态元素长时间停留造成的烧屏；关闭后页面固定不动</span></div><button class="switch is-on" type="button" role="switch" aria-label="OLED 防烧屏微移" aria-checked="true" data-toggle="burnInShift"><i></i></button></div>
                 </div>
                 <div class="install-row">
                   <div class="install-copy"><span class="round-icon steel"><svg class="icon"><use href="#i-install"/></svg></span><div><strong id="installTitle">安装到主屏</strong><p id="installCopy">添加到主屏后可从桌面独立窗口打开；数据保存在本机浏览器。</p></div></div>

@@ -42,16 +42,552 @@
 
   const WRONG_REASONS = ['概念不清', '记混', '看错题', '算错', '蒙的'];
 
-  const BANK = (window.HuiluBank && Array.isArray(window.HuiluBank.cards)) ? window.HuiluBank : { name: '内置题库', version: '', cards: [] };
-  const DEMO_CARDS = BANK.cards;
+  /* 当前题库：默认取 window.HuiluBank（内置 bank.js），可在运行时按科目替换为导入的 JSON 题库 */
+  const BUILTIN_BANK = (window.HuiluBank && Array.isArray(window.HuiluBank.cards)) ? window.HuiluBank : { name: '内置题库', version: '', cards: [] };
+  let BANK = BUILTIN_BANK;
+  let DEMO_CARDS = BANK.cards;
   let CARD_MAP = new Map(DEMO_CARDS.map((c) => [c.id, c]));
+  let _poolBankRef = DEMO_CARDS;
   let _poolBankLen = DEMO_CARDS.length;
 
   function ensureCardPoolFresh() {
-    if (_poolBankLen !== DEMO_CARDS.length) {
+    if (_poolBankRef !== DEMO_CARDS || _poolBankLen !== DEMO_CARDS.length) {
       CARD_MAP = new Map(DEMO_CARDS.map((c) => [c.id, c]));
+      _poolBankRef = DEMO_CARDS;
       _poolBankLen = DEMO_CARDS.length;
     }
+    return CARD_MAP;
+  }
+
+  /* ───────────── 分科题库切换（导入多个 JSON 题库，按科目选择；内置题库为默认） ───────────── */
+  const BANK_CHUNK_SIZE = 120;
+  const BANK_ROUND_BY_TYPE = { choice: 'recognize', judge: 'recognize', fill: 'recall', short: 'recall', image: 'apply', formula: 'apply' };
+  const BANK_VALID_SUBJECTS = ['mech', 'pol'];
+
+  // bankSource: { mech: 'builtin' | <导入题库 id>, pol: 'builtin' | <导入题库 id> }；builtin 为默认题库
+  function normalizeBankSelection(src) {
+    const s = (src && typeof src === 'object') ? src : {};
+    const pick = (v) => (typeof v === 'string' && v && v !== 'custom') ? v : 'builtin';
+    return { mech: pick(s.mech), pol: pick(s.pol) };
+  }
+  function customBankIndexKey(subject) { return `customBanks:v1:${subject}:index`; }
+  function customBankChunkKey(subject, bankId, idx) { return `customBank:v1:${subject}:${bankId}:c${idx}`; }
+
+  async function readCustomBankIndex(subject) {
+    const raw = await STORE.get(customBankIndexKey(subject), null);
+    if (!Array.isArray(raw)) return [];
+    const out = [];
+    const seen = new Set();
+    raw.forEach((e) => {
+      if (!e || typeof e !== 'object') return;
+      const id = typeof e.id === 'string' ? e.id : '';
+      const chunks = Number(e.chunks) || 0;
+      if (!id || seen.has(id) || chunks < 1) return;
+      seen.add(id);
+      out.push(Object.assign({}, e, { id, subject, chunks, count: Number(e.count) || 0 }));
+    });
+    return out;
+  }
+
+  async function readCustomBankCards(subject, entry) {
+    if (!entry || !entry.id) return null;
+    const out = [];
+    const chunks = Number(entry.chunks) || 0;
+    for (let i = 0; i < chunks; i++) {
+      const chunk = await STORE.get(customBankChunkKey(subject, entry.id, i), null);
+      if (!Array.isArray(chunk)) return null;
+      for (const c of chunk) {
+        if (!c || typeof c !== 'object' || !c.id) return null;
+        out.push(Object.assign({}, c, { subject }));
+      }
+    }
+    if (!out.length) return null;
+    if (entry.count && out.length !== Number(entry.count)) return null;
+    return out;
+  }
+
+  // 保存为一份新的导入题库并加入该科目列表（不覆盖之前导入的题库，也不改内置题库）
+  async function writeCustomBank(subject, metaInfo, cards) {
+    const bankId = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const chunkCount = Math.ceil(cards.length / BANK_CHUNK_SIZE);
+    for (let i = 0; i < chunkCount; i++) {
+      const ok = await STORE.set(customBankChunkKey(subject, bankId, i), cards.slice(i * BANK_CHUNK_SIZE, (i + 1) * BANK_CHUNK_SIZE));
+      if (!ok) {
+        for (let j = 0; j <= i; j++) await STORE.del(customBankChunkKey(subject, bankId, j));
+        return { ok: false, error: '写入本机存储失败（可能是存储空间不足）。请清理空间后重试。' };
+      }
+    }
+    const entry = {
+      id: bankId,
+      subject,
+      name: metaInfo.name || '导入题库',
+      version: metaInfo.version || '',
+      description: metaInfo.description || '',
+      fileName: metaInfo.fileName || '',
+      count: cards.length,
+      chunks: chunkCount,
+      importedAt: Date.now()
+    };
+    const index = await readCustomBankIndex(subject);
+    index.push(entry);
+    const okIndex = await STORE.set(customBankIndexKey(subject), index);
+    if (!okIndex) {
+      for (let j = 0; j < chunkCount; j++) await STORE.del(customBankChunkKey(subject, bankId, j));
+      return { ok: false, error: '写入题库列表失败，请重试。' };
+    }
+    return { ok: true, entry };
+  }
+
+  async function deleteCustomBank(subject, bankId) {
+    const index = await readCustomBankIndex(subject);
+    const entry = index.find((e) => e.id === bankId);
+    if (entry) {
+      const chunks = Number(entry.chunks) || 0;
+      for (let i = 0; i < chunks; i++) await STORE.del(customBankChunkKey(subject, bankId, i));
+    }
+    const next = index.filter((e) => e.id !== bankId);
+    await STORE.set(customBankIndexKey(subject), next);
+    return next;
+  }
+
+  function makeSubBank(id, name, short, list) {
+    const chapters = [];
+    list.forEach((c) => {
+      let ch = chapters.find((x) => x.name === c.chapter);
+      if (!ch) { ch = { name: c.chapter, sections: [], count: 0 }; chapters.push(ch); }
+      ch.count += 1;
+      const sec = c.section || '未分小节';
+      if (!ch.sections.includes(sec)) ch.sections.push(sec);
+    });
+    return {
+      id, name, short, cards: list, chapters,
+      stats: { cards: list.length, chapters: chapters.length, sections: chapters.reduce((n, ch) => n + ch.sections.length, 0) }
+    };
+  }
+
+  function composeActiveBank(mechCards, polCards) {
+    const banks = {
+      mech: makeSubBank('mech', '机械工程基础', '机械', mechCards),
+      pol: makeSubBank('pol', '政治', '政治', polCards)
+    };
+    const cards = mechCards.concat(polCards);
+    const sel = normalizeBankSelection(settings.bankSource);
+    const mm = sel.mech !== 'builtin' && state.activeBankMeta.mech ? state.activeBankMeta.mech : null;
+    const pm = sel.pol !== 'builtin' && state.activeBankMeta.pol ? state.activeBankMeta.pol : null;
+    const versions = [];
+    [mm ? mm.version : BUILTIN_BANK.version, pm ? pm.version : BUILTIN_BANK.version].forEach((v) => { if (v && !versions.includes(v)) versions.push(v); });
+    return {
+      schema: 'huilu.bank.v1',
+      name: '回炉 · 当前题库',
+      version: versions.join(' / ') || 'custom',
+      description: `机械 ${mechCards.length} 张（${mm ? '导入题库' : '内置'}） + 政治 ${polCards.length} 张（${pm ? '导入题库' : '内置'}），共 ${cards.length} 张。`,
+      cards,
+      banks,
+      getBank(id) { return banks[id] || null; }
+    };
+  }
+
+  function applyActiveBank(nextBank) {
+    BANK = nextBank || BUILTIN_BANK;
+    DEMO_CARDS = BANK.cards || [];
+    _poolBankRef = null;
+    _poolBankLen = -1;
+    ensureCardPoolFresh();
+    window.HuiluActiveBank = BANK;
+  }
+
+  async function initActiveBank() {
+    const sel = normalizeBankSelection(settings.bankSource);
+    let mechCards = BUILTIN_BANK.cards.filter((c) => c.subject === 'mech');
+    let polCards = BUILTIN_BANK.cards.filter((c) => c.subject === 'pol');
+    const indexAll = { mech: [], pol: [] };
+    const activeMeta = { mech: null, pol: null };
+    let fallback = false;
+    for (const sub of BANK_VALID_SUBJECTS) {
+      const index = await readCustomBankIndex(sub);
+      indexAll[sub] = index;
+      const pickId = sel[sub];
+      if (pickId !== 'builtin') {
+        const entry = index.find((e) => e.id === pickId);
+        const loaded = entry ? await readCustomBankCards(sub, entry) : null;
+        if (loaded && loaded.length) {
+          if (sub === 'mech') mechCards = loaded; else polCards = loaded;
+          activeMeta[sub] = entry;
+        } else {
+          sel[sub] = 'builtin';
+          fallback = true;
+        }
+      }
+    }
+    settings.bankSource = sel;
+    state.customBankIndex = indexAll;
+    state.activeBankMeta = activeMeta;
+    const anyCustom = sel.mech !== 'builtin' || sel.pol !== 'builtin';
+    applyActiveBank(anyCustom ? composeActiveBank(mechCards, polCards) : BUILTIN_BANK);
+    return fallback;
+  }
+
+  // 返回某科当前生效题库的信息（source: builtin/custom, id, name, version, count, fileName）
+  function bankInfoFor(subject) {
+    const sub = subject === 'pol' ? 'pol' : 'mech';
+    const sel = normalizeBankSelection(settings.bankSource);
+    const index = (state.customBankIndex && state.customBankIndex[sub]) || [];
+    if (sel[sub] !== 'builtin') {
+      const entry = index.find((e) => e.id === sel[sub]);
+      if (entry && state.activeBankMeta && state.activeBankMeta[sub]) {
+        return { source: 'custom', id: entry.id, name: entry.name || entry.fileName || '导入题库', version: entry.version || '', count: Number(entry.count) || 0, fileName: entry.fileName || '' };
+      }
+    }
+    const cards = BUILTIN_BANK.cards.filter((c) => c.subject === sub);
+    return { source: 'builtin', id: 'builtin', name: BUILTIN_BANK.name || '内置题库', version: BUILTIN_BANK.version || '', count: cards.length, fileName: '' };
+  }
+
+  // 校验并规范化导入的题库 JSON（单科）。返回 { ok:true, subject, cards, meta } 或 { ok:false, error }
+  function prepareBankImport(subject, rawText, fileName) {
+    if (subject !== 'mech' && subject !== 'pol') return { ok: false, error: '未知科目，无法导入。' };
+    let parsed;
+    try {
+      parsed = JSON.parse(String(rawText == null ? '' : rawText).replace(/^\uFEFF/, ''));
+    } catch (err) {
+      return { ok: false, error: '不是合法的 JSON 文件：' + (err && err.message ? err.message : '解析失败') };
+    }
+    const isObj = parsed && typeof parsed === 'object' && !Array.isArray(parsed);
+    const srcCards = Array.isArray(parsed) ? parsed : (isObj && Array.isArray(parsed.cards) ? parsed.cards : null);
+    if (!srcCards) return { ok: false, error: 'JSON 顶层必须是 { "schema": "huilu.bank.v1", "cards": [ ... ] }，或直接是卡片数组。' };
+    if (!srcCards.length) return { ok: false, error: '题库是空的：cards 数组里没有题目。' };
+    if (srcCards.length > 50000) return { ok: false, error: '题目数量超过 50000 张上限。' };
+    const subjName = SUBJECTS[subject].name;
+    const otherSub = subject === 'mech' ? 'pol' : 'mech';
+    const otherName = SUBJECTS[otherSub].name;
+    const topSub = isObj ? parsed.subject : '';
+    const present = new Set();
+    srcCards.forEach((c) => { if (c && typeof c === 'object' && (c.subject === 'mech' || c.subject === 'pol')) present.add(c.subject); });
+    if (present.size && Array.from(present).some((s) => s !== subject)) {
+      if (!present.has(subject)) {
+        return { ok: false, error: `这是一份「${SUBJECTS[Array.from(present)[0]].name}」题库；分科目切换需要到对应的「${SUBJECTS[Array.from(present)[0]].name}」那一行导入。` };
+      }
+      return { ok: false, error: '文件里同时包含机械和政治两科题目；分科目切换需要单科题库 JSON，请按科目拆成两份后分别导入。' };
+    }
+    if ((topSub === 'mech' || topSub === 'pol') && topSub !== subject) {
+      return { ok: false, error: `该文件顶层 subject="${topSub}"，与当前要导入的「${subjName}」不一致。` };
+    }
+
+    const errs = [];
+    const addErr = (msg) => { if (errs.length < 30) errs.push(msg); };
+    const otherIds = new Set(bankCards(otherSub).map((c) => c.id));
+    const seenIds = new Set();
+    const clean = [];
+    srcCards.forEach((raw, idx) => {
+      const at = `第 ${idx + 1} 题${raw && raw.id ? '（' + String(raw.id).slice(0, 36) + '）' : ''}`;
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) { addErr(`${at}：不是卡片对象`); return; }
+      const id = typeof raw.id === 'string' ? raw.id.trim() : '';
+      if (!id) { addErr(`${at}：缺少 id`); return; }
+      if (seenIds.has(id)) { addErr(`${at}：id 重复`); return; }
+      if (otherIds.has(id)) { addErr(`${at}：id 与当前「${otherName}」题库中的题目冲突`); return; }
+      const type = raw.type;
+      if (!Object.prototype.hasOwnProperty.call(BANK_ROUND_BY_TYPE, type)) { addErr(`${at}：type 必须是 choice / judge / fill / short / image / formula`); return; }
+      const stem = typeof raw.stem === 'string' ? raw.stem.trim() : '';
+      if (!stem) { addErr(`${at}：缺少题干 stem`); return; }
+
+      const card = Object.assign({}, raw);
+      card.id = id;
+      card.subject = subject;
+      card.type = type;
+      card.round = BANK_ROUND_BY_TYPE[type];
+      card.stem = stem;
+      card.chapter = (typeof raw.chapter === 'string' && raw.chapter.trim()) ? raw.chapter.trim() : `${subjName} · 导入题库`;
+      card.section = (typeof raw.section === 'string' && raw.section.trim()) ? raw.section.trim() : '未分小节';
+      card.point = (typeof raw.point === 'string' && raw.point.trim()) ? raw.point.trim() : '';
+      card.title = (typeof raw.title === 'string' && raw.title.trim()) ? raw.title.trim() : (card.point || stem.slice(0, 24));
+      if (!card.point) card.point = card.title;
+      card.code = (typeof raw.code === 'string' && raw.code.trim()) ? raw.code.trim() : id;
+      card.freq = ['高', '中', '低'].includes(raw.freq) ? raw.freq : '中';
+      card.tags = Array.isArray(raw.tags) ? raw.tags.filter((t) => typeof t === 'string' && t.trim()).map((t) => t.trim()) : [];
+      if (!card.tags.length) card.tags = ['考频 ' + card.freq];
+      card.explanation = typeof raw.explanation === 'string' ? raw.explanation : '';
+      card.mnemonic = typeof raw.mnemonic === 'string' ? raw.mnemonic : '';
+      card.note = typeof raw.note === 'string' ? raw.note : '';
+
+      if (type === 'choice') {
+        const opts = Array.isArray(raw.options) ? raw.options : [];
+        if (opts.length < 2 || opts.length > 6) { addErr(`${at}：choice.options 需要 2–6 个选项`); return; }
+        const optIds = new Set();
+        const optTexts = new Set();
+        let optOk = true;
+        const cleanOpts = [];
+        opts.forEach((o, j) => {
+          const oid = o && typeof o.id === 'string' ? o.id.trim() : '';
+          const text = o && typeof o.text === 'string' ? o.text.trim() : '';
+          if (!oid || !text) { addErr(`${at}：第 ${j + 1} 个选项缺少 id 或 text`); optOk = false; return; }
+          if (optIds.has(oid)) { addErr(`${at}：选项 id 重复（${oid}）`); optOk = false; return; }
+          if (optTexts.has(text)) { addErr(`${at}：选项文本重复`); optOk = false; return; }
+          optIds.add(oid); optTexts.add(text);
+          cleanOpts.push({ id: oid, text });
+        });
+        if (!optOk) return;
+        const correct = Array.isArray(raw.correct) ? raw.correct.filter((x) => typeof x === 'string') : [];
+        if (!correct.length) { addErr(`${at}：choice.correct 不能为空`); return; }
+        if (new Set(correct).size !== correct.length) { addErr(`${at}：correct 里有重复选项`); return; }
+        if (correct.some((x) => !optIds.has(x))) { addErr(`${at}：correct 含有不存在的选项 id`); return; }
+        if (raw.multiple === true && correct.length < 2) { addErr(`${at}：多选题（multiple: true）至少需要 2 个正确项`); return; }
+        const multiple = raw.multiple === true || correct.length > 1;
+        if (!multiple && correct.length !== 1) { addErr(`${at}：单选题必须恰好 1 个正确项`); return; }
+        card.options = cleanOpts;
+        card.correct = correct;
+        card.multiple = multiple;
+      } else if (type === 'judge') {
+        if (typeof raw.correct !== 'boolean') { addErr(`${at}：judge.correct 必须是 true 或 false`); return; }
+        card.correct = raw.correct;
+      } else if (type === 'fill') {
+        const blanks = stem.split('____').length - 1;
+        if (blanks !== 1) { addErr(`${at}：挖空题干必须恰好有 1 处 ____（当前 ${blanks} 处）`); return; }
+        if (raw.answer === undefined || raw.answer === null || String(raw.answer).trim() === '') { addErr(`${at}：fill.answer 不能为空`); return; }
+        card.answer = String(raw.answer);
+        if (Array.isArray(raw.accept)) card.accept = raw.accept.map((x) => String(x)).filter((x) => x.trim());
+      } else if (type === 'short') {
+        const pts = Array.isArray(raw.referencePoints) ? raw.referencePoints.map((x) => (typeof x === 'string' ? x.trim() : '')).filter(Boolean) : [];
+        if (!pts.length) { addErr(`${at}：short.referencePoints 至少需要 1 条得分点`); return; }
+        card.referencePoints = pts;
+        card.keywords = Array.isArray(raw.keywords) ? raw.keywords.map((x) => (typeof x === 'string' ? x.trim() : '')).filter(Boolean) : [];
+        if (raw.outline !== undefined) {
+          if (!Array.isArray(raw.outline) || raw.outline.length !== pts.length || raw.outline.some((x) => typeof x !== 'string' || !x.trim())) {
+            addErr(`${at}：outline 必须是与 referencePoints 等长的非空字符串数组`); return;
+          }
+          card.outline = raw.outline.map((x) => x.trim());
+        } else {
+          delete card.outline;
+        }
+      } else if (type === 'image') {
+        const masks = Array.isArray(raw.masks) ? raw.masks.filter((mm) => mm && typeof mm === 'object' && mm.label && mm.answer) : [];
+        if (!masks.length) { addErr(`${at}：image.masks 至少需要 1 项，且每项 label / answer 非空`); return; }
+        card.masks = masks;
+        if (typeof raw.maskTitle !== 'string' || !raw.maskTitle.trim()) card.maskTitle = '遮挡模式';
+      } else if (type === 'formula') {
+        const steps = Array.isArray(raw.steps) ? raw.steps.filter((st) => st && st.label && st.expr) : [];
+        if (steps.length < 1 || raw.answer === undefined || raw.answer === null || String(raw.answer).trim() === '') { addErr(`${at}：formula 需要 answer 和至少 1 条 steps`); return; }
+        card.conditions = Array.isArray(raw.conditions) ? raw.conditions.filter((x) => typeof x === 'string' && x.trim()) : [];
+        card.steps = steps;
+        card.answer = String(raw.answer);
+        if (card.randomizable) {
+          const vs = Array.isArray(raw.variants) ? raw.variants : [];
+          if (vs.length < 2) { addErr(`${at}：randomizable 公式卡至少需要 2 组 variants`); return; }
+          card.variants = vs;
+        }
+      }
+      seenIds.add(id);
+      clean.push(card);
+    });
+    if (errs.length) {
+      const totalTxt = errs.length >= 30 ? '（仅显示前 30 条）' : '';
+      return { ok: false, error: `校验未通过${totalTxt}：\n` + errs.join('\n') };
+    }
+    const baseName = String(fileName || '').replace(/\.json$/i, '').trim();
+    const name = (isObj && typeof parsed.name === 'string' && parsed.name.trim()) ? parsed.name.trim() : (baseName || '导入题库');
+    const version = (isObj && typeof parsed.version === 'string') ? parsed.version.trim() : '';
+    const description = (isObj && typeof parsed.description === 'string') ? parsed.description.trim() : '';
+    return { ok: true, subject, cards: clean, meta: { name, version, description, fileName: String(fileName || '').trim() || (name + '.json') } };
+  }
+
+  function setBankNotice(payload) {
+    try { sessionStorage.setItem('huilu:bankNotice', JSON.stringify(payload || {})); } catch (err) { /* ignore */ }
+  }
+
+  function showBankNotice() {
+    let raw = null;
+    try { raw = sessionStorage.getItem('huilu:bankNotice'); if (raw) sessionStorage.removeItem('huilu:bankNotice'); } catch (err) { raw = null; }
+    if (!raw) return;
+    let n = null;
+    try { n = JSON.parse(raw); } catch (err) { n = null; }
+    if (!n || typeof n !== 'object') return;
+    const subName = n.subject === 'pol' ? '政治' : (n.subject === 'mech' ? '机械工程基础' : '');
+    if (n.action === 'imported') toast(`已导入并切换到「${subName}」题库：${n.name || '导入题库'}（${n.count || 0} 张）`, 'i-check');
+    else if (n.action === 'use') toast(`已切换到「${subName}」题库：${n.name || '导入题库'}`, 'i-check');
+    else if (n.action === 'builtin') toast(`已切回「${subName}」默认内置题库`, 'i-rotate');
+    else if (n.action === 'delete') toast(`已删除「${subName}」导入题库${n.name ? '：' + n.name : ''}`, 'i-trash');
+    else if (n.action === 'reset') toast('已恢复默认设置：两科题库切回内置，学习记录保留', 'i-rotate');
+  }
+
+  function readFileText(file) {
+    if (file && typeof file.text === 'function') return file.text();
+    return new Promise((resolve, reject) => {
+      try {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('读取文件失败'));
+        reader.readAsText(file);
+      } catch (err) { reject(err); }
+    });
+  }
+
+  function openBankImportError(message) {
+    const msg = String(message || '导入失败');
+    const lines = msg.split('\n');
+    const lead = lines.shift();
+    openModal(`${modalHeader('BANK · 导入失败', '题库 JSON 未通过校验')}
+      <p class="modal-lede">${esc(lead)}</p>
+      ${lines.length ? `<pre class="bank-error-list">${esc(lines.join('\n'))}</pre>` : ''}
+      <div class="modal-actions"><button class="btn btn-primary" type="button" data-close-modal>知道了</button></div>`, { label: '题库 JSON 校验失败' });
+  }
+
+  async function storeImportedBank(parsed) {
+    const written = await writeCustomBank(parsed.subject, parsed.meta, parsed.cards);
+    if (!written.ok) return written;
+    const sel = normalizeBankSelection(settings.bankSource);
+    sel[parsed.subject] = written.entry.id;
+    settings.bankSource = sel;
+    const okSet = await STORE.set('settings', settings);
+    if (!okSet) return { ok: false, error: '题库已保存到本机，但保存当前选择失败；请到设置里重新选择题库。' };
+    return { ok: true, entry: written.entry };
+  }
+
+  async function saveBankImport(parsed) {
+    if (state.bankImportBusy) return { ok: false, error: '正在处理导入任务，请稍候。' };
+    state.bankImportBusy = true;
+    try {
+      const res = await storeImportedBank(parsed);
+      if (!res.ok) return res;
+      setBankNotice({ action: 'imported', subject: parsed.subject, name: parsed.meta.name, count: parsed.cards.length });
+      location.reload();
+      return { ok: true };
+    } finally {
+      state.bankImportBusy = false;
+    }
+  }
+
+  function openBankImportConfirm(parsed) {
+    const sub = parsed.subject;
+    const meta = parsed.meta;
+    const existing = ((state.customBankIndex && state.customBankIndex[sub]) || []).length;
+    openModal(`${modalHeader('BANK · 导入题库', `导入「${SUBJECTS[sub].name}」题库？`)}
+      <p class="modal-lede">将保存为一份新的导入题库，并切换到它；<strong>内置题库仍保留为默认题库</strong>，之后可随时在下拉里选回。</p>
+      <div class="bank-import-summary">
+        <div><span>文件</span><strong>${esc(meta.fileName || meta.name)}</strong></div>
+        <div><span>新题库</span><strong>${esc(meta.name)}${meta.version ? ' · v' + esc(meta.version) : ''} · ${parsed.cards.length} 张</strong></div>
+        <div><span>已有导入</span><strong>${existing} 个（都会保留在列表中）</strong></div>
+        <div><span>另一科目</span><strong>不受影响</strong></div>
+      </div>
+      <p class="bank-import-warn">导入后页面会刷新。学习记录、复习排期和另一科题库都不受影响；新题库中与旧题 <code>id</code> 相同的卡片沿用原进度，新题从零开始。内置题库不会被修改，可在设置里随时切回默认。</p>
+      <div class="modal-actions">
+        <button class="btn btn-text" type="button" data-close-modal>取消</button>
+        <button class="btn btn-primary" type="button" id="confirmBankImportBtn">保存并切换</button>
+      </div>`, { label: '导入题库确认' });
+    const btn = $('#confirmBankImportBtn');
+    if (!btn) return;
+    btn.addEventListener('click', async () => {
+      if (btn.disabled) return;
+      btn.disabled = true;
+      btn.textContent = '正在写入题库…';
+      const res = await saveBankImport(parsed);
+      if (!res.ok) openBankImportError(res.error || '导入失败');
+    });
+  }
+
+  async function handleBankImportFile(subject, file) {
+    if (state.bankImportBusy) { toast('正在处理导入任务，请稍候。', 'i-info'); return; }
+    if (file && Number(file.size) > 40 * 1024 * 1024) { openBankImportError('文件超过 40MB，过大了；请确认选择的是单科题库 JSON。'); return; }
+    let text;
+    try {
+      text = await readFileText(file);
+    } catch (err) {
+      openBankImportError('读取文件失败：' + (err && err.message ? err.message : '未知错误'));
+      return;
+    }
+    const parsed = prepareBankImport(subject, text, file && file.name ? file.name : '');
+    if (!parsed.ok) { openBankImportError(parsed.error); return; }
+    openBankImportConfirm(parsed);
+  }
+
+  function switchBankSource(subject, value) {
+    const sub = subject === 'pol' ? 'pol' : 'mech';
+    const target = (typeof value === 'string' && value) ? value : 'builtin';
+    const index = (state.customBankIndex && state.customBankIndex[sub]) || [];
+    if (target !== 'builtin' && !index.some((e) => e.id === target)) {
+      toast('找不到该导入题库，请重新导入或选择其他题库。', 'i-info');
+      syncSettingsUI();
+      return;
+    }
+    const sel = normalizeBankSelection(settings.bankSource);
+    if (sel[sub] === target) return;
+    sel[sub] = target;
+    settings.bankSource = sel;
+    STORE.set('settings', settings).then((ok) => {
+      if (!ok) { toast('保存题库选择失败，请重试。', 'i-info'); syncSettingsUI(); return; }
+      const entry = target === 'builtin' ? null : index.find((e) => e.id === target);
+      setBankNotice({ action: target === 'builtin' ? 'builtin' : 'use', subject: sub, name: entry ? entry.name : '' });
+      location.reload();
+    });
+  }
+
+  function requestDeleteCustomBank(subject) {
+    const sub = subject === 'pol' ? 'pol' : 'mech';
+    const sel = normalizeBankSelection(settings.bankSource)[sub];
+    const index = (state.customBankIndex && state.customBankIndex[sub]) || [];
+    const entry = sel !== 'builtin' ? index.find((e) => e.id === sel) : null;
+    if (!entry) return;
+    openConfirm({
+      kicker: 'BANK · 删除导入题库',
+      title: `删除已导入的${SUBJECTS[sub].short}题库？`,
+      copy: `将删除本机保存的「${entry.name || entry.fileName || '导入题库'}」（${entry.count || 0} 张），并自动切回内置题库（默认）。学习记录和其他题库都不受影响；删除后需要重新导入 JSON 才能再用。`,
+      confirmText: '删除导入题库',
+      danger: true,
+      onConfirm: async () => {
+        closeModal();
+        if (state.bankImportBusy) return;
+        state.bankImportBusy = true;
+        try {
+          const next = await deleteCustomBank(sub, entry.id);
+          state.customBankIndex[sub] = next;
+          const sel2 = normalizeBankSelection(settings.bankSource);
+          sel2[sub] = 'builtin';
+          settings.bankSource = sel2;
+          await STORE.set('settings', settings);
+          setBankNotice({ action: 'delete', subject: sub, name: entry.name || entry.fileName || '' });
+          location.reload();
+        } finally {
+          state.bankImportBusy = false;
+        }
+      }
+    });
+  }
+
+  function renderBankSwitchRows() {
+    const host = $('#bankSwitchRows');
+    if (!host) return;
+    host.innerHTML = BANK_VALID_SUBJECTS.map((sub) => {
+      const sel = normalizeBankSelection(settings.bankSource)[sub];
+      const index = (state.customBankIndex && state.customBankIndex[sub]) || [];
+      const validSel = (sel === 'builtin' || index.some((e) => e.id === sel)) ? sel : 'builtin';
+      const info = bankInfoFor(sub);
+      const builtinCount = BUILTIN_BANK.cards.filter((c) => c.subject === sub).length;
+      const options = [`<option value="builtin"${validSel === 'builtin' ? ' selected' : ''}>内置题库（默认） · ${esc(BUILTIN_BANK.version || 'v1')} · ${builtinCount} 张</option>`]
+        .concat(index.map((e) => `<option value="${esc(e.id)}"${validSel === e.id ? ' selected' : ''}>${esc(e.name || e.fileName || '导入题库')}${e.version ? ' · v' + esc(e.version) : ''} · ${Number(e.count) || 0} 张</option>`));
+      return `<div class="bank-switch-row" data-bank-row="${sub}">
+        <div class="bank-switch-info">
+          <div class="bank-switch-title">
+            <strong>${esc(SUBJECTS[sub].name)}</strong>
+            <span class="bank-src-pill ${info.source === 'custom' ? 'is-custom' : 'is-builtin'}" data-bank-source="${sub}">${info.source === 'custom' ? '使用中：导入题库' : '使用中：内置题库（默认）'}</span>
+          </div>
+          <p class="bank-switch-detail" data-bank-detail="${sub}">当前：${esc(info.name || (info.source === 'custom' ? '导入题库' : '内置题库'))}${info.version ? ' · v' + esc(info.version) : ''} · ${info.count} 张${info.source === 'custom' && info.fileName ? ' · ' + esc(info.fileName) : ''}</p>
+          <div class="bank-select-row">
+            <label class="bank-select-label" for="bankSelect-${sub}">选择题库</label>
+            <select id="bankSelect-${sub}" class="lib-select bank-select" data-bank-select="${sub}" aria-label="选择${esc(SUBJECTS[sub].name)}题库">${options.join('')}</select>
+            <span class="bank-import-count" data-bank-count="${sub}">已导入 ${index.length} 个</span>
+          </div>
+        </div>
+        <div class="bank-switch-actions">
+          <button class="btn btn-outline btn-sm" type="button" data-bank-import="${sub}">导入 JSON</button>
+          ${info.source === 'custom' ? `<button class="btn btn-text btn-sm danger-text" type="button" data-bank-delete="${sub}">删除此导入题库</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function activeBankSummaryLabel() {
+    const m = bankInfoFor('mech').source;
+    const p = bankInfoFor('pol').source;
+    if (m === 'builtin' && p === 'builtin') return '内置题库';
+    if (m === 'custom' && p === 'custom') return '导入题库';
+    return '分科题库';
   }
 
   const PROMPT_META = [
@@ -87,9 +623,11 @@
     reviewOnlyMix: true,
     shortDictation: true,
     optionShuffle: false,
+    burnInShift: true,
     disabledTypes: [],
     lowFreqOn: true,
     freqModeBySubject: { mech: 'all', pol: 'all' },
+    bankSource: { mech: 'builtin', pol: 'builtin' },
     aiEnabled: false,
     aiProfiles: [],
     activeProfileId: '',
@@ -129,7 +667,12 @@
     saveFlashTimer: null,
     library: { query: '', type: 'all', chapter: '', course: 'all', page: 1, selecting: false, selected: new Set() },
     prepChapter: '',
-    browse: null
+    browse: null,
+    /* 分科题库切换：每科已导入题库列表（用于设置页选择）与当前生效的导入条目 */
+    customBankIndex: { mech: [], pol: [] },
+    activeBankMeta: { mech: null, pol: null },
+    bankImportTarget: '',
+    bankImportBusy: false
   };
 
   /* ───────────── 小工具 ───────────── */
@@ -301,6 +844,48 @@
     if (announce) toast(next === 'simple' ? '已切换到简洁模式' : '已切换到丰富模式', next === 'simple' ? 'i-list' : 'i-layout');
   }
 
+  /* ───────────── OLED 防烧屏微移 ───────────── */
+  // 每隔 60 秒把页面内容（内容区 / 侧栏内容 / 移动端顶栏与底栏内容）整体平移 1–4px，
+  // 只偏移到左上方（x ≤ 0，y ≤ 0），所以不会把布局撑出横向滚动条。
+  const BURN_IN_INTERVAL_MS = 60000;
+  const BURN_IN_OFFSETS = [[0, 0], [-2, -1], [-4, 0], [-3, -2], [-1, -3], [0, -1], [-2, -3], [-4, -2]];
+  let burnInTimer = null;
+  let burnInIndex = 0;
+
+  function burnInEnabled() { return settings.burnInShift !== false; }
+
+  function applyBurnInOffset() {
+    const root = document.documentElement;
+    const pos = burnInEnabled() ? BURN_IN_OFFSETS[burnInIndex % BURN_IN_OFFSETS.length] : [0, 0];
+    root.style.setProperty('--burn-x', `${pos[0]}px`);
+    root.style.setProperty('--burn-y', `${pos[1]}px`);
+    root.dataset.burnin = burnInEnabled() ? String(burnInIndex % BURN_IN_OFFSETS.length) : 'off';
+  }
+
+  function stepBurnInShift(force = false) {
+    if (!force && !burnInEnabled()) return false;
+    burnInIndex = (burnInIndex + 1) % BURN_IN_OFFSETS.length;
+    applyBurnInOffset();
+    return true;
+  }
+
+  function refreshBurnInShift() {
+    const on = burnInEnabled();
+    if (!on) {
+      if (burnInTimer) { clearInterval(burnInTimer); burnInTimer = null; }
+      burnInIndex = 0;
+      applyBurnInOffset();
+      return;
+    }
+    if (!burnInTimer) {
+      burnInTimer = setInterval(() => {
+        if (document.hidden) return;
+        stepBurnInShift();
+      }, BURN_IN_INTERVAL_MS);
+    }
+    applyBurnInOffset();
+  }
+
   /* ───────────── 设置持久化与同步 ───────────── */
   async function saveSettings(opts = {}) {
     const ok = await STORE.set('settings', settings);
@@ -328,6 +913,7 @@
   function syncAllUI() {
     applyTheme();
     applyDensity();
+    refreshBurnInShift();
     refreshDashboard();
     syncSettingsUI();
     refreshLibrary();
@@ -404,6 +990,7 @@
     state.library.chapter = '';
     state.library.course = 'all';
     state.library.page = 1;
+    persistLibraryView();
     state.aiPanel = null;
     document.documentElement.dataset.scope = scope;
     syncAllUI();
@@ -530,7 +1117,7 @@
     setText('#sideProfileSub', STORE.isAndroid ? 'Android · SQLite 本地存储' : `${engineShort} · 本机存储`);
     setText('#pulseEngine', STORE.isAndroid ? 'SQLite 本地库' : `${engineShort} 本地库`);
     const masteryPct = Math.round(avgMasteryNow(activeCards(), now) * 100);
-    setText('#pulseMicro', `${settings.demoMode ? `内置题库 · ${SCOPE_META[currentScope()].label}` : '题库为空'} · FSRS-6 实时计算 · 平均掌握度 ${masteryPct}% · 复习上限 ${plan.reviewCap} / 新学上限 ${plan.newCap}。`);
+    setText('#pulseMicro', `${settings.demoMode ? `${activeBankSummaryLabel()} · ${SCOPE_META[currentScope()].label}` : '题库为空'} · FSRS-6 实时计算 · 平均掌握度 ${masteryPct}% · 复习上限 ${plan.reviewCap} / 新学上限 ${plan.newCap}。`);
 
     // 内置题库 / 空白状态
     const demoOn = !!settings.demoMode;
@@ -874,6 +1461,7 @@
     if (aiIdx) aiIdx.textContent = settings.aiEnabled ? '开' : '关';
 
     renderProfiles();
+    renderBankSwitchRows();
     syncInstallUI();
   }
 
@@ -1250,6 +1838,37 @@
   }
 
   const LIB_PAGE_SIZE = 50;
+  const LIB_VIEW_TYPES = ['all', 'multi', 'choice', 'judge', 'fill', 'short', 'image', 'formula'];
+  let lastLibViewSnapshot = '';
+
+  function libraryViewSnapshot() {
+    return {
+      query: String(state.library.query || ''),
+      type: LIB_VIEW_TYPES.includes(state.library.type) ? state.library.type : 'all',
+      chapter: String(state.library.chapter || ''),
+      course: String(state.library.course || 'all'),
+      page: Math.max(1, Math.round(Number(state.library.page) || 1))
+    };
+  }
+
+  // 题库浏览状态（搜索词 / 题型 / 章节 / 课程 / 页码）持久化到本机存储，重开页面或 App 后恢复
+  function persistLibraryView() {
+    const snap = libraryViewSnapshot();
+    const key = JSON.stringify(snap);
+    if (key === lastLibViewSnapshot) return;
+    lastLibViewSnapshot = key;
+    STORE.set('libView', Object.assign({}, snap, { updatedAt: Date.now() }));
+  }
+
+  function restoreLibraryView(saved) {
+    if (!saved || typeof saved !== 'object') { lastLibViewSnapshot = ''; return; }
+    state.library.query = typeof saved.query === 'string' ? saved.query : '';
+    state.library.type = LIB_VIEW_TYPES.includes(saved.type) ? saved.type : 'all';
+    state.library.chapter = typeof saved.chapter === 'string' ? saved.chapter : '';
+    state.library.course = typeof saved.course === 'string' && saved.course ? saved.course : 'all';
+    state.library.page = Math.max(1, Math.round(Number(saved.page) || 1));
+    lastLibViewSnapshot = JSON.stringify(libraryViewSnapshot());
+  }
 
   function filteredLibraryCards() {
     const cards = activeCards();
@@ -1480,8 +2099,10 @@
     const courseEl = $('#libCourseFilter');
     if (courseEl) {
       const coursesInScope = Array.from(new Set(allCards.map((c) => ENGINE.cardCourse(c)).filter((c) => c !== 'mech-basic' && c !== 'pol' && c !== 'other')));
-      if (!coursesInScope.length) { courseEl.hidden = true; }
-      else {
+      if (!coursesInScope.length) {
+        courseEl.hidden = true;
+        if (state.library.course && state.library.course !== 'all') state.library.course = 'all';
+      } else {
         courseEl.hidden = false;
         const labelOf = { mao: '毛概', xi: '习概', 'mech-basic': '机械工程基础', pol: '政治（未分课程）' };
         const curCourse = state.library.course || 'all';
@@ -1525,6 +2146,7 @@
     const pages = Math.max(1, Math.ceil(filtered.length / LIB_PAGE_SIZE));
     const page = clamp(Number(state.library.page) || 1, 1, pages);
     state.library.page = page;
+    persistLibraryView();
     const startIdx = (page - 1) * LIB_PAGE_SIZE;
     const rows = filtered.slice(startIdx, startIdx + LIB_PAGE_SIZE);
     const filtering = !!(String(state.library.query || '').trim() || (state.library.type && state.library.type !== 'all') || state.library.chapter || (state.library.course && state.library.course !== 'all'));
@@ -1578,7 +2200,9 @@
       state.library.query = '';
       state.library.type = 'all';
       state.library.chapter = '';
+      state.library.course = 'all';
       state.library.page = 1;
+      persistLibraryView();
     }
     const index = opts.cardId ? Math.max(0, ids.indexOf(opts.cardId)) : 0;
     state.browse = { ids, index, showAnswer: true, revealedMasks: [], optionOrders: {}, cardVariants: {} };
@@ -3111,7 +3735,7 @@
     openModal(`${modalHeader('BANK · 题库说明', '题库与排期引擎说明')}
       <p class="modal-lede">内置题库共 ${total} 张（机械 ${mech} 张、政治 ${pol} 张、${chapters} 个章节/模块），按「科目 · 教材章名 → 小节」组织。</p>
       <div class="scope-cols">
-        <div class="scope-col"><strong>题目来源</strong><p>题目统一来自内置题库文件 <code>bank.js</code>（机械第一至十章 + 政治，当前共 ${DEMO_CARDS.length} 张）。题库更新通过重新部署网页或升级 App 完成。</p></div>
+        <div class="scope-col"><strong>题目来源</strong><p>默认来自内置题库文件 <code>bank.js</code>（机械第一至十章 + 政治，当前共 ${DEMO_CARDS.length} 张）；也可在设置 →「题库与本地数据」→「分科题库切换」按科目导入 JSON 替换该科题库，随时切回内置。</p></div>
         <div class="scope-col"><strong>本地排期</strong><p>FSRS-6 排期、三阶段新学（各学科独立解锁）、顺序/乱序、任务包、学情洞察与 AI 辅助全部由这 ${total} 张卡驱动，学习记录只保存在本机。</p></div>
       </div>
       <p class="form-note">「设置 → 题库与本地数据」里的题库开关只控制是否加载题目；关闭前会弹确认框，且保留暂停断点与学习记录。</p>
@@ -3132,7 +3756,7 @@
             <span class="scope-pill do">网页端 · IndexedDB</span><span class="scope-pill do">Android + SQLite</span><span class="scope-pill do">FSRS-6 排期</span><span class="scope-pill do">三阶段新学</span><span class="scope-pill do">顺序游标 / 乱序池</span><span class="scope-pill do">今日任务包 / 积压均衡</span><span class="scope-pill do">学情洞察 / 雷达</span><span class="scope-pill do">最小包 PDF</span><span class="scope-pill do">AI 四件事</span><span class="scope-pill do">内置题库（${DEMO_CARDS.length} 张）</span>
           </div>
         </div>
-        <div class="scope-col"><strong>题库来源</strong><p class="form-note" style="margin-top:6px">题目来自内置 <code>bank.js</code>（机械第一至十章 + 政治，当前共 ${DEMO_CARDS.length} 张），按「科目 · 教材章名」动态分组。</p></div>
+        <div class="scope-col"><strong>题库来源</strong><p class="form-note" style="margin-top:6px">题目来自内置 <code>bank.js</code> 或按科目导入的 JSON 题库（机械第一至十章 + 政治，当前共 ${DEMO_CARDS.length} 张），按「科目 · 教材章名」动态分组。</p></div>
       </div>
       <p class="form-note">版本 ${APP_VERSION} · 本地优先 · 数据不出设备。AI 只有你填了配置并开启才工作；AI 结果仅供参考，自评说了算。</p>
       <div class="modal-actions"><button class="btn btn-primary" type="button" data-close-modal>知道了</button></div>`, { label: '关于回炉' });
@@ -3853,17 +4477,24 @@
     toast(`已按 ${p.days} 天一轮重排：每日新学 ${p.newCap} 张 · 复习上限 ${p.reviewCap} 张 · 预算 ${p.budget} 分钟（还剩 ${p.unseen} 张未学，预留 3 天阶段/缓冲；按当前引擎预计 ${p.days - 2}～${p.days} 个学习日过完）。`, 'i-check');
   }
 
-  function resetSettingsToDefault() {
+  async function resetSettingsToDefault() {
     const keepDemo = settings.demoMode;
+    const prevSel = normalizeBankSelection(settings.bankSource);
+    const wasCustomBank = prevSel.mech !== 'builtin' || prevSel.pol !== 'builtin';
     settings = clone(DEFAULT_SETTINGS);
     settings.demoMode = keepDemo;
     // 只恢复设置；学习记录、排期、统计、当前断点（暂停中的会话）与 revlog 全部保留
-    STORE.set('settings', settings);
+    await STORE.set('settings', settings);
     state.aiPanel = null;
     applyTheme();
     renderPrompts();
     syncAllUI();
     if (state.page === 'practice') renderPractice();
+    if (wasCustomBank) {
+      setBankNotice({ action: 'reset' });
+      location.reload();
+      return;
+    }
     toast('已恢复默认设置（学习记录、排期与当前断点都保留）', 'i-rotate');
   }
 
@@ -3964,6 +4595,20 @@
       if (themeBtn) { setTheme(themeBtn.dataset.themeChoice); return; }
       const densityBtn = e.target.closest('[data-density-choice]');
       if (densityBtn) { setDensity(densityBtn.dataset.densityChoice, true); return; }
+
+      const bankImportBtn = e.target.closest('[data-bank-import]');
+      if (bankImportBtn) {
+        if (state.bankImportBusy) { toast('正在处理导入任务，请稍候。', 'i-info'); return; }
+        const sub = bankImportBtn.dataset.bankImport === 'pol' ? 'pol' : 'mech';
+        const input = $('#bankImportFile');
+        if (!input) return;
+        state.bankImportTarget = sub;
+        input.value = '';
+        input.click();
+        return;
+      }
+      const bankDeleteBtn = e.target.closest('[data-bank-delete]');
+      if (bankDeleteBtn) { requestDeleteCustomBank(bankDeleteBtn.dataset.bankDelete); return; }
 
       const toggleBtn = e.target.closest('[data-toggle]');
       if (toggleBtn) {
@@ -4120,6 +4765,26 @@
 
     const openQcToolBtn = $('#openQcToolBtn');
     if (openQcToolBtn) openQcToolBtn.addEventListener('click', () => openAiToolModal());
+    /* 设置：分科题库切换 */
+    const bankImportInput = $('#bankImportFile');
+    if (bankImportInput) {
+      bankImportInput.addEventListener('change', async () => {
+        const file = bankImportInput.files && bankImportInput.files[0];
+        const subject = state.bankImportTarget;
+        bankImportInput.value = '';
+        if (!file || !subject) return;
+        await handleBankImportFile(subject, file);
+      });
+    }
+    const bankSwitchPanel = $('#bankSwitchPanel');
+    if (bankSwitchPanel) {
+      bankSwitchPanel.addEventListener('change', (e) => {
+        const selEl = e.target && e.target.closest ? e.target.closest('[data-bank-select]') : null;
+        if (!selEl) return;
+        switchBankSource(selEl.dataset.bankSelect, selEl.value);
+      });
+    }
+
     /* 设置：本地数据与重置 */
     const resetBtn = $('#resetSettingsBtn');
     if (resetBtn) resetBtn.addEventListener('click', () => {
@@ -4326,6 +4991,9 @@
     }
     settings.dayBoundary = 4;
     settings.version = 2;
+    settings.bankSource = normalizeBankSelection(settings.bankSource);
+    // 加载分科题库：哪一科选了导入题库，就从本机分块存储拼回该科卡片；缺失/损坏自动回退默认内置题库
+    const bankFallback = await initActiveBank();
 
     // Local device id (never merged): tags every new revlog event for multi-device dedupe.
     const savedDevice = await STORE.get('device', null);
@@ -4359,6 +5027,10 @@
       state.library.selected = new Set();
     }
 
+    // 题库浏览状态：搜索词 / 题型 / 章节 / 课程 / 页码（重开页面或 App 后恢复）
+    const savedLibView = await STORE.get('libView', null);
+    restoreLibraryView(savedLibView);
+
     const rawSession = await STORE.get('session', null);
     const savedSession = sanitizeSession(rawSession);
     if (savedSession) {
@@ -4391,8 +5063,46 @@
     refreshNet();
     await STORE.set('settings', settings);
     document.documentElement.dataset.ready = (loaded || STORE.engine);
+    showBankNotice();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+
+  // 仅用于自动化验收：手动推进防烧屏位移 / 读取当前状态
+  window.__huiluBurnIn = {
+    step: () => stepBurnInShift(),
+    state: () => ({
+      enabled: burnInEnabled(),
+      intervalMs: BURN_IN_INTERVAL_MS,
+      running: !!burnInTimer,
+      index: burnInIndex % BURN_IN_OFFSETS.length,
+      offset: burnInEnabled() ? BURN_IN_OFFSETS[burnInIndex % BURN_IN_OFFSETS.length].slice() : [0, 0],
+      count: BURN_IN_OFFSETS.length
+    })
+  };
+  // 仅用于自动化验收：校验/写入导入题库（不触发页面刷新），以及读取当前题库选择状态
+  window.__huiluBankSwitch = {
+    parse: (subject, text, fileName) => {
+      const p = prepareBankImport(subject, text, fileName);
+      return p.ok ? { ok: true, subject: p.subject, count: p.cards.length, meta: p.meta, sample: p.cards[0] ? p.cards[0].id : '' } : p;
+    },
+    saveOnly: async (subject, text, fileName) => {
+      const p = prepareBankImport(subject, text, fileName);
+      if (!p.ok) return p;
+      const res = await storeImportedBank(p);
+      return res.ok ? { ok: true, id: res.entry.id, count: res.entry.count, name: res.entry.name } : res;
+    },
+    info: () => ({
+      active: { mech: bankInfoFor('mech'), pol: bankInfoFor('pol') },
+      custom: {
+        mech: (state.customBankIndex.mech || []).map((e) => ({ id: e.id, name: e.name, version: e.version || '', count: e.count, fileName: e.fileName || '' })),
+        pol: (state.customBankIndex.pol || []).map((e) => ({ id: e.id, name: e.name, version: e.version || '', count: e.count, fileName: e.fileName || '' }))
+      },
+      selection: normalizeBankSelection(settings.bankSource),
+      total: BANK.cards.length,
+      cards: DEMO_CARDS.length,
+      version: BANK.version
+    })
+  };
 })();
