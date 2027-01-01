@@ -24,6 +24,12 @@
     --rose-soft: #ffe4e6;
     --blue: #1d4ed8;
     --blue-soft: #dbeafe;
+    --slate: #334155;
+    --slate-soft: #e2e8f0;
+    --green: #047857;
+    --green-soft: #d1fae5;
+    --fuchsia: #a21caf;
+    --fuchsia-soft: #fae8ff;
     --shadow: 0 10px 30px rgba(30, 41, 59, .08), 0 2px 6px rgba(30, 41, 59, .05);
   }
   @media (prefers-color-scheme: dark) {
@@ -45,6 +51,12 @@
       --rose-soft: #3b1420;
       --blue: #60a5fa;
       --blue-soft: #16264a;
+      --slate: #cbd5e1;
+      --slate-soft: #1e293b;
+      --green: #34d399;
+      --green-soft: #0f2f26;
+      --fuchsia: #e879f9;
+      --fuchsia-soft: #3b163f;
       --shadow: 0 12px 34px rgba(0, 0, 0, .45);
     }
   }
@@ -61,7 +73,7 @@
     padding: 28px 16px;
     min-height: 100vh;
   }
-  .wrap { width: 100%; max-width: 1280px; }
+  .wrap { width: 100%; max-width: 1240px; }
   header { text-align: center; margin-bottom: 26px; }
   header .kicker {
     display: inline-block; font-size: 12px; letter-spacing: .14em; font-weight: 700;
@@ -69,10 +81,9 @@
   }
   header h1 { font-size: clamp(26px, 5vw, 36px); margin: 14px 0 8px; letter-spacing: .02em; }
   header p { color: var(--muted); font-size: 15px; }
-  .cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; align-items: stretch; }
-  @media (max-width: 1240px) { .cards { grid-template-columns: repeat(3, 1fr); max-width: 900px; margin: 0 auto; } }
-  @media (max-width: 900px)  { .cards { grid-template-columns: repeat(2, 1fr); max-width: 680px; } }
-  @media (max-width: 600px)  { .cards { grid-template-columns: 1fr; max-width: 560px; } }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: stretch; }
+  @media (max-width: 1040px) { .cards { grid-template-columns: repeat(2, 1fr); max-width: 760px; margin: 0 auto; } }
+  @media (max-width: 560px)  { .cards { grid-template-columns: 1fr; max-width: 520px; } }
   .card {
     display: flex; flex-direction: column;
     background: var(--card); border: 1px solid var(--line); border-radius: 20px;
@@ -91,6 +102,9 @@
   .card.pol::after { background: linear-gradient(90deg, #0f766e, #0d9488); }
   .card.math::after { background: linear-gradient(90deg, #be123c, #e11d48); }
   .card.lab::after { background: linear-gradient(90deg, #1d4ed8, #3b82f6); }
+  .card.slide::after { background: linear-gradient(90deg, #0f172a, #475569); }
+  .card.formula::after { background: linear-gradient(90deg, #047857, #10b981); }
+  .card.maogai::after { background: linear-gradient(90deg, #a21caf, #d946ef); }
   .tags { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; }
   .tag {
     font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
@@ -100,6 +114,9 @@
   .card.pol .tag { color: var(--teal); background: var(--teal-soft); }
   .card.math .tag { color: var(--rose); background: var(--rose-soft); }
   .card.lab .tag { color: var(--blue); background: var(--blue-soft); }
+  .card.slide .tag { color: var(--slate); background: var(--slate-soft); }
+  .card.formula .tag { color: var(--green); background: var(--green-soft); }
+  .card.maogai .tag { color: var(--fuchsia); background: var(--fuchsia-soft); }
   .card h2 { font-size: 20px; line-height: 1.35; margin-bottom: 8px; }
   .card p.desc { color: var(--muted); font-size: 14px; line-height: 1.75; flex: 1; margin-bottom: 18px; }
   .points { list-style: none; margin: 0 0 20px; display: flex; flex-direction: column; gap: 7px; }
@@ -112,6 +129,9 @@
   .card.pol .points li::before { background: #0d9488; }
   .card.math .points li::before { background: #e11d48; }
   .card.lab .points li::before { background: #3b82f6; }
+  .card.slide .points li::before { background: #475569; }
+  .card.formula .points li::before { background: #10b981; }
+  .card.maogai .points li::before { background: #d946ef; }
   .go {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     height: 46px; padding: 0 20px; border-radius: 12px; font-size: 15.5px; font-weight: 700;
@@ -125,6 +145,10 @@
   .card.pol .go { background: linear-gradient(90deg, #0f766e, #0d9488); box-shadow: 0 6px 16px rgba(13, 148, 136, .25); }
   .card.math .go { background: linear-gradient(90deg, #be123c, #e11d48); box-shadow: 0 6px 16px rgba(225, 29, 72, .25); }
   .card.lab .go { background: linear-gradient(90deg, #1d4ed8, #3b82f6); box-shadow: 0 6px 16px rgba(37, 99, 235, .25); }
+  .card.slide .go { background: linear-gradient(90deg, #0f172a, #334155); box-shadow: 0 6px 16px rgba(15, 23, 42, .3); }
+  @media (prefers-color-scheme: dark) { .card.slide .go { background: linear-gradient(90deg, #334155, #64748b); } }
+  .card.formula .go { background: linear-gradient(90deg, #047857, #10b981); box-shadow: 0 6px 16px rgba(16, 185, 129, .25); }
+  .card.maogai .go { background: linear-gradient(90deg, #a21caf, #d946ef); box-shadow: 0 6px 16px rgba(217, 70, 239, .25); }
   .go::after { content: "→"; font-size: 17px; transition: transform .15s ease; }
   .card:hover .go::after { transform: translateX(3px); }
   footer {
@@ -138,7 +162,7 @@
     <header>
       <span class="kicker">学习工作台</span>
       <h1>今天想刷哪一个？</h1>
-      <p>五个页面都在，点进去就行。数据各自独立，互不影响。</p>
+      <p>八个页面都在，点进去就行。数据各自独立，互不影响。</p>
     </header>
 
     <div class="cards">
@@ -204,6 +228,45 @@
           <li>纯原生实现，无第三方库，离线可用</li>
         </ul>
         <span class="go">进入交互模型</span>
+      </a>
+
+      <a class="card slide" href="/slide/">
+        <div class="tags"><span class="tag">幻灯片 · 演示</span></div>
+        <h2>The Last Boring Slide</h2>
+        <p class="desc">一份不太无聊的整窗画面型演示幻灯片：打开就是舞台，键盘或点击翻页，适合投屏讲一遍。</p>
+        <ul class="points">
+          <li>整窗画面呈现，方向键 / 空格翻页</li>
+          <li>支持全屏放映，带演讲备注</li>
+          <li>画面素材全部内嵌，单个文件离线可放</li>
+          <li>纯前端零依赖，不加载任何外部资源</li>
+        </ul>
+        <span class="go">开始放映</span>
+      </a>
+
+      <a class="card formula" href="/gongshi/">
+        <div class="tags"><span class="tag">公式 · 速查</span></div>
+        <h2>机械工程基础 · 全书计算公式</h2>
+        <p class="desc">《机械工程基础》（第 5 版）全书公式速查表：按教材章节整理，符号说明与公式推导集中呈现，查公式不用再翻书。</p>
+        <ul class="points">
+          <li>按教材章节整理全书公式</li>
+          <li>关键词搜索 + 收藏夹，随查随用</li>
+          <li>公式 / 符号说明齐全，可背诵、可打印</li>
+          <li>单文件离线可用，零外部依赖</li>
+        </ul>
+        <span class="go">进入公式速查</span>
+      </a>
+
+      <a class="card maogai" href="/maogai/">
+        <div class="tags"><span class="tag">刷题 · 毛概</span></div>
+        <h2>毛概与新思想 · 离线刷题</h2>
+        <p class="desc">《毛概》与《习近平新时代中国特色社会主义思想概论》离线刷题：按章节练习、单选 / 多选、错题本与进度记录。</p>
+        <ul class="points">
+          <li>章节题库，单选 / 多选练习</li>
+          <li>错题本 + 随机抽题 + 进度记录</li>
+          <li>纯前端离线可用，数据存本地</li>
+          <li>与回炉的政治题库互为补充</li>
+        </ul>
+        <span class="go">进入毛概刷题</span>
       </a>
     </div>
 

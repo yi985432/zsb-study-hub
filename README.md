@@ -8,29 +8,35 @@
 
 | 站点 | 目录 | 说明 |
 |---|---|---|
-| 导航选择页 | `sites/hub/` | 五个入口卡片，宽屏 5 列 / ≤1240px 3 列 / ≤900px 2 列 / ≤600px 1 列，自适配深浅色 |
+| 导航选择页 | `sites/hub/` | 八个入口卡片，宽屏 4 列 / ≤1040px 2 列 / ≤560px 1 列，自适配深浅色 |
 | 回炉 · 个人刷题记忆工作台 | `sites/huilu/` | 5995 题（机械工程基础 + 政治），记忆曲线、考频筛选、导出 PDF / 备份，IndexedDB 本地存进度 |
 | 机械基础刷题（旧版） | `sites/jixie/index.html` | 早期单文件刷题器，保留入口 |
 | 毛概与习概 · 知识脉络 | `sites/zhengzhi/index.html` | 两课对照通读、章节回查、检索收藏、单选/多选自测，单文件约 0.9 MB |
 | 高等数学 · 第八版考点例题册 | `sites/gaoshu/index.html` | 同济第八版按上/下册章节编排的考点与例题册（复核增补版），KaTeX 内嵌、可离线打印，单文件约 7 MB |
 | 机械工程基础 · 交互模型 | `sites/moxing/` | 按《机械工程基础》（第 5 版）十章编排的 20 个交互模型（3D / 运动仿真 / 参数交互 / 过程动画） |
+| 机械工程基础 · 全书计算公式 | `sites/gongshi/index.html` | 《机械工程基础》（第 5 版）全书公式速查，按章节整理，搜索、收藏、打印，单文件约 0.8 MB |
+| 毛概与新思想 · 离线刷题 | `sites/maogai/index.html` | 《毛概》与《习近平新时代中国特色社会主义思想概论》离线刷题，章节练习、单选/多选、错题本、进度记录，单文件约 0.9 MB |
+| The Last Boring Slide | `sites/slide/index.html` | 整窗画面型演示幻灯片，键盘 / 点击翻页、全屏放映、带演讲备注，单文件约 4.8 MB |
 
 ## 仓库结构
 
 ```text
 zsb-study-hub/
-├── sites/                  # 六个站点的静态源码，目录名即 URL 子路径
+├── sites/                  # 各站点的静态源码，目录名即 URL 子路径
 │   ├── hub/                # 导航选择页
 │   ├── huilu/              # 回炉（app.js / engine.js / bank.js / store.js / styles.css / sw.js / vendor / icons）
 │   ├── jixie/index.html    # 机械基础刷题（旧版单文件）
 │   ├── zhengzhi/index.html # 毛概与习概知识脉络（单文件）
 │   ├── gaoshu/index.html   # 高数考点例题册 复核增补版（单文件）
-│   └── moxing/             # 机械工程基础交互模型（index.html / js / assets / docs）
+│   ├── moxing/             # 机械工程基础交互模型（index.html / js / assets / docs）
+│   ├── gongshi/index.html  # 全书计算公式（单文件）
+│   ├── maogai/index.html   # 毛概与新思想离线刷题（单文件）
+│   └── slide/index.html    # The Last Boring Slide 演示幻灯片（单文件）
 ├── android/                # 回炉安卓 App 源码（Gradle 工程，仅源码，不含构建产物）
 ├── docs/                   # 回炉项目文档：项目说明 / 网页版部署教程 / 题库格式说明
 ├── deploy/
-│   ├── nginx-site.conf     # nginx 站点配置示例（六个静态站点的路径分发与缓存头）
-│   └── deploy-*.sh         # 一键发布脚本（huilu / jixie / zhengzhi / gaoshu / moxing）
+│   ├── nginx-site.conf     # nginx 站点配置示例（各静态站点的路径分发与缓存头）
+│   └── deploy-*.sh         # 一键发布脚本（huilu / jixie / zhengzhi / gaoshu / moxing / gongshi / maogai / slide）
 └── README.md
 ```
 
@@ -45,6 +51,9 @@ python -m http.server 8000
 # 毛概     http://localhost:8000/sites/zhengzhi/
 # 高数     http://localhost:8000/sites/gaoshu/
 # 交互模型 http://localhost:8000/sites/moxing/
+# 公式速查 http://localhost:8000/sites/gongshi/
+# 毛概刷题 http://localhost:8000/sites/maogai/
+# 幻灯片   http://localhost:8000/sites/slide/
 ```
 
 也可以直接双击各目录的 `index.html`（`file://` 下大部分功能可用；回炉的 IndexedDB 建议走 HTTP 或 HTTPS）。
@@ -64,6 +73,9 @@ python -m http.server 8000
 /zhengzhi/   -> /var/www/zhengzhi/
 /gaoshu/     -> /var/www/gaoshu/
 /moxing/     -> /var/www/moxing/
+/gongshi/    -> /var/www/gongshi/
+/maogai/     -> /var/www/maogai/
+/slide/      -> /var/www/slide/
 ```
 
 ### 2. nginx
@@ -84,6 +96,9 @@ bash deploy/deploy-gaoshu.sh        # 默认发布 sites/gaoshu/index.html
 bash deploy/deploy-jixie.sh         # 默认发布 sites/jixie/index.html
 bash deploy/deploy-huilu.sh         # 默认打包 sites/huilu/ 目录发布，也可传 zip 路径
 bash deploy/deploy-moxing.sh        # 默认打包 sites/moxing/ 目录发布，也可传 zip 路径
+bash deploy/deploy-gongshi.sh       # 默认发布 sites/gongshi/index.html
+bash deploy/deploy-maogai.sh        # 默认发布 sites/maogai/index.html
+bash deploy/deploy-slide.sh         # 默认发布 sites/slide/index.html
 ```
 
 脚本里的远端目录默认是 `/var/www/<站点名>`，与上面的部署路径一致；需要不同路径时改脚本顶部变量即可。脚本假定远端 Web 用户为 `www-data`（Debian/Ubuntu），其他发行版请改成对应用户。
